@@ -91,9 +91,17 @@ body {
   font-size: clamp(2rem, 4.2vw, 3.15rem);
   line-height: 1.15;
   font-weight: 600;
+  font-style: italic;
   max-width: 880px;
-  margin: 0 auto 18px;
+  margin: 0 auto 8px;
   letter-spacing: -0.02em;
+}
+.quote-author {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--accent);
+  margin: 0 auto 20px;
 }
 .hero-lead {
   font-size: 1.12rem;
@@ -440,13 +448,60 @@ body {
 .step-tab.active span { background: var(--accent); color: #fff; }
 
 .scrubber-wrap {
-  padding: 6px 22px 0;
+  padding: 8px 22px 6px;
   background: #f8fafc;
 }
 .scrubber-wrap input[type="range"] {
   width: 100%;
   accent-color: var(--accent);
   cursor: pointer;
+}
+.live-sandbox-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 8px;
+  padding: 8px 14px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.sandbox-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sb-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sb-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.swatch-row {
+  display: inline-flex;
+  gap: 6px;
+}
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.swatch:hover { transform: scale(1.14); }
+.swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+#pillarWidthSlider {
+  width: 110px;
+  accent-color: var(--good);
 }
 
 .theater-canvas-wrap {

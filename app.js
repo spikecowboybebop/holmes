@@ -1,6 +1,6 @@
 /* =========================================================================
-   HOLMES — Continuous End-to-End Video Re-ID Journey Theater + Ablation Lab
-   Light-Studio Editorial Theme · High-DPI Retina · Articulated Gait
+   HOLMES — Lively, Humane, Interactive End-to-End Video Re-ID Theater
+   Light-Studio Editorial Theme · Living Street & Drone Scenes · Retina Canvas
    ========================================================================= */
 
 (function () {
@@ -42,27 +42,97 @@
     ctx.stroke();
   }
 
-  function drawLightFloor(ctx, x, y, w, h, horizonY) {
+  // Living, sunlit architectural street backdrop (building facade, windows, swaying trees, sidewalk)
+  function drawLivingStreet(ctx, x, y, w, h, horizonY, warmTint = false) {
     ctx.save();
     ctx.beginPath();
-    ctx.rect(x, y, w, h);
+    roundRect(ctx, x, y, w, h, 10);
     ctx.clip();
-    const grad = ctx.createLinearGradient(0, horizonY, 0, y + h);
-    grad.addColorStop(0, "#f1f5f9");
-    grad.addColorStop(1, "#e2e8f0");
-    ctx.fillStyle = grad;
+
+    // Soft daylight sky
+    const sky = ctx.createLinearGradient(0, y, 0, horizonY);
+    sky.addColorStop(0, warmTint ? "#fef3c7" : "#e0f2fe");
+    sky.addColorStop(1, "#f8fafc");
+    ctx.fillStyle = sky;
+    ctx.fillRect(x, y, w, horizonY - y);
+
+    // Architectural building facade
+    const bTop = y + Math.max(18, (horizonY - y) * 0.22);
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(x, bTop, w, horizonY - bTop);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, bTop); ctx.lineTo(x + w, bTop); ctx.stroke();
+
+    // Sunlit building windows
+    const winW = Math.max(18, w * 0.09);
+    const winH = Math.max(20, (horizonY - bTop) * 0.44);
+    const step = winW * 1.85;
+    for (let wx = x + 16; wx < x + w - winW; wx += step) {
+      roundRect(ctx, wx, bTop + 12, winW, winH, 3);
+      ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+      ctx.fill();
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.stroke();
+    }
+
+    // Gently swaying courtyard foliage silhouette
+    const breeze = Math.sin(t * 1.1) * 3.5;
+    ctx.fillStyle = "rgba(134, 239, 172, 0.35)";
+    ctx.beginPath();
+    ctx.arc(x + w - 28 + breeze, horizonY - 26, 26, 0, Math.PI * 2);
+    ctx.arc(x + w - 50 + breeze * 0.7, horizonY - 18, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sidewalk curb & perspective paving
+    const floor = ctx.createLinearGradient(0, horizonY, 0, y + h);
+    floor.addColorStop(0, "#e2e8f0");
+    floor.addColorStop(1, "#cbd5e1");
+    ctx.fillStyle = floor;
     ctx.fillRect(x, horizonY, w, y + h - horizonY);
 
-    ctx.strokeStyle = "rgba(100, 116, 139, 0.16)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(100, 116, 139, 0.22)";
+    ctx.beginPath(); ctx.moveTo(x, horizonY); ctx.lineTo(x + w, horizonY); ctx.stroke();
+    ctx.strokeStyle = "rgba(100, 116, 139, 0.14)";
     for (let i = 1; i <= 4; i++) {
-      const ly = horizonY + Math.pow(i / 4, 1.5) * (y + h - horizonY);
+      const ly = horizonY + Math.pow(i / 4, 1.45) * (y + h - horizonY);
       ctx.beginPath(); ctx.moveTo(x, ly); ctx.lineTo(x + w, ly); ctx.stroke();
     }
     const vx = x + w * 0.5;
     for (let i = -3; i <= 3; i++) {
       ctx.beginPath(); ctx.moveTo(vx + i * (w * 0.08), horizonY); ctx.lineTo(vx + i * (w * 0.30), y + h); ctx.stroke();
     }
+
+    ctx.restore();
+  }
+
+  // Atmospheric night courtyard for Drone view (soft warm streetlamp pools + subtle paving)
+  function drawNightCourtyard(ctx, x, y, w, h, dark = true) {
+    ctx.save();
+    ctx.beginPath();
+    roundRect(ctx, x, y, w, h, 10);
+    ctx.clip();
+
+    ctx.fillStyle = dark ? "#94a3b8" : "#f1f5f9";
+    ctx.fillRect(x, y, w, h);
+
+    // Subtle courtyard paving grid
+    ctx.strokeStyle = dark ? "rgba(51, 65, 85, 0.16)" : "rgba(148, 163, 184, 0.22)";
+    ctx.lineWidth = 1;
+    for (let gx = x + 28; gx < x + w; gx += 36) {
+      ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
+    }
+    for (let gy = y + 28; gy < y + h; gy += 36) {
+      ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+    }
+
+    // Warm streetlamp pool of light
+    const lamp = ctx.createRadialGradient(x + w * 0.3, y + h * 0.35, 8, x + w * 0.3, y + h * 0.35, w * 0.55);
+    lamp.addColorStop(0, dark ? "rgba(254, 240, 138, 0.28)" : "rgba(254, 249, 195, 0.45)");
+    lamp.addColorStop(1, "rgba(254, 240, 138, 0)");
+    ctx.fillStyle = lamp;
+    ctx.fillRect(x, y, w, h);
+
     ctx.restore();
   }
 
@@ -97,18 +167,16 @@
     ctx.save();
     ctx.translate(ax, ay);
     ctx.rotate(footAng);
-    // Sneaker upper profile
     ctx.beginPath();
     ctx.moveTo(-4.5, -2.5);
     ctx.lineTo(2.5, -3.2);
-    ctx.quadraticCurveTo(8.5, -1.5, 11.2, 1.2);
+    ctx.quadraticCurveTo(8.5, -1.5, 11.4, 1.2);
     ctx.quadraticCurveTo(11.8, 3.0, 9.5, 3.4);
     ctx.lineTo(-4.8, 3.4);
     ctx.quadraticCurveTo(-6.2, 2.2, -4.5, -2.5);
     ctx.closePath();
     if (upperCol) { ctx.fillStyle = upperCol; ctx.fill(); }
     if (strokeOnly) { ctx.strokeStyle = strokeOnly; ctx.lineWidth = 1.2; ctx.stroke(); }
-    // White/light sneaker sole
     if (soleCol && !strokeOnly) {
       ctx.fillStyle = soleCol;
       ctx.fillRect(-4.8, 2.1, 15.2, 1.6);
@@ -132,6 +200,10 @@
     ctx.restore();
   }
 
+  /**
+   * Humane, lifelike 3D-shaded articulated pedestrian with natural posture,
+   * subtle breathing, head micro-nod, backpack option, hair sway, and sneakers.
+   */
   function drawPedestrian(ctx, cx, footY, heightPx, opts = {}) {
     const {
       phase = 0, dir = 1,
@@ -139,35 +211,40 @@
       pants = "#334155", pantsDark = "#1e293b",
       skin = "#e2bfa3", hair = "#1e293b", shoe = "#1e293b",
       mode = "normal", foreshorten = 1, alpha = 1,
+      backpack = false, hoodie = false,
     } = opts;
 
-    const s = heightPx / 136;
-    const bounce = Math.abs(Math.sin(phase)) * 2.4 * s * foreshorten;
+    const s = heightPx / 138;
+    const bounce = Math.abs(Math.sin(phase)) * 2.6 * s * foreshorten;
+    const headNod = Math.sin(phase * 2) * 0.035;
+    const breath = Math.sin(t * 1.8) * 0.4;
+
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(cx, footY - bounce);
 
-    // Soft layered studio ground contact shadow
+    // Layered ambient occlusion ground shadow
     if (mode !== "sobel" && mode !== "motion") {
-      const shGrad = ctx.createRadialGradient(0, bounce + 2 * s, 2 * s, 0, bounce + 2 * s, 22 * s);
-      shGrad.addColorStop(0, mode === "hologram" ? "rgba(13, 148, 136, 0.22)" : "rgba(15, 23, 42, 0.22)");
+      const shGrad = ctx.createRadialGradient(0, bounce + 2 * s, 2 * s, 0, bounce + 2 * s, 24 * s);
+      shGrad.addColorStop(0, mode === "hologram" ? "rgba(13, 148, 136, 0.24)" : "rgba(15, 23, 42, 0.24)");
       shGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
       ctx.fillStyle = shGrad;
       ctx.beginPath();
-      ctx.ellipse(0, bounce + 2 * s, 22 * s, 5.5 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, bounce + 2 * s, 24 * s, 5.8 * s, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
     ctx.scale(dir * s, s * foreshorten);
 
-    // Derive highlight/mid/shadow tones for 3D cylindrical shading
     let cJ = jacket, cJB = jacketDark, cJL = jacket;
     let cP = pants, cPB = pantsDark, cPL = "#475569";
-    let cSk = skin, cSkD = "#c69c7e", cH = hair, cSh = shoe, cSole = "#e2e8f0", st = null;
+    let cSk = skin, cSkD = "#c69c7e", cH = hair, cSh = shoe, cSole = "#f1f5f9", st = null;
 
-    if (jacket === "#dc2626") cJL = "#ef4444";
-    else if (jacket === "#2563eb") cJL = "#3b82f6";
-    else if (jacket === "#0d9488") cJL = "#14b8a6";
+    if (jacket === "#dc2626") cJL = "#f87171";
+    else if (jacket === "#2563eb") cJL = "#60a5fa";
+    else if (jacket === "#0d9488") cJL = "#2dd4bf";
+    else if (jacket === "#d97706") { cJL = "#fbbf24"; cJB = "#b45309"; }
+    else if (jacket === "#059669") { cJL = "#34d399"; cJB = "#047857"; }
     else if (jacket === "#64748b") cJL = "#94a3b8";
 
     if (mode === "gray") {
@@ -175,9 +252,9 @@
       cP = "#475569"; cPB = "#334155"; cPL = "#64748b";
       cSk = "#cbd5e1"; cSkD = "#94a3b8"; cH = "#1e293b"; cSh = "#0f172a"; cSole = "#cbd5e1";
     } else if (mode === "dark") {
-      cJ = "rgba(30,41,59,0.28)"; cJB = "rgba(15,23,42,0.22)"; cJL = "rgba(51,65,85,0.28)";
-      cP = "rgba(15,23,42,0.28)"; cPB = "rgba(15,23,42,0.20)"; cPL = "rgba(30,41,59,0.25)";
-      cSk = "rgba(51,65,85,0.3)"; cSkD = "rgba(30,41,59,0.3)"; cH = "rgba(15,23,42,0.35)"; cSh = "rgba(15,23,42,0.32)"; cSole = null;
+      cJ = "rgba(30,41,59,0.34)"; cJB = "rgba(15,23,42,0.28)"; cJL = "rgba(51,65,85,0.34)";
+      cP = "rgba(15,23,42,0.34)"; cPB = "rgba(15,23,42,0.26)"; cPL = "rgba(30,41,59,0.3)";
+      cSk = "rgba(51,65,85,0.36)"; cSkD = "rgba(30,41,59,0.34)"; cH = "rgba(15,23,42,0.42)"; cSh = "rgba(15,23,42,0.38)"; cSole = null;
     } else if (mode === "llc") {
       cJ = "#334155"; cJB = "#1e293b"; cJL = "#64748b";
       cP = "#475569"; cPB = "#334155"; cPL = "#64748b";
@@ -189,23 +266,21 @@
     } else if (mode === "sobel") {
       cJ = cJB = cJL = cP = cPB = cPL = cSk = cSkD = cH = cSh = cSole = null; st = "#2563eb";
     } else if (mode === "motion") {
-      cJ = "rgba(148,163,184,0.28)"; cJB = "rgba(148,163,184,0.18)"; cJL = "rgba(203,213,225,0.30)";
-      cP = "rgba(217,119,6,0.88)"; cPB = "rgba(37,99,235,0.82)"; cPL = "rgba(251,191,36,0.92)";
-      cSk = "rgba(148,163,184,0.32)"; cSkD = "rgba(100,116,139,0.3)"; cH = "rgba(100,116,139,0.34)"; cSh = "#d97706"; cSole = null;
+      cJ = "rgba(148,163,184,0.26)"; cJB = "rgba(148,163,184,0.18)"; cJL = "rgba(203,213,225,0.28)";
+      cP = "rgba(217,119,6,0.90)"; cPB = "rgba(37,99,235,0.84)"; cPL = "rgba(251,191,36,0.95)";
+      cSk = "rgba(148,163,184,0.32)"; cSkD = "rgba(100,116,139,0.28)"; cH = "rgba(100,116,139,0.34)"; cSh = "#d97706"; cSole = null;
     }
 
-    // Natural biomechanical gait angles (with slight forward torso lean & heel-toe foot tilt)
     const hipL = Math.sin(phase) * 0.44;
     const kneeL = Math.max(0, -Math.cos(phase + 0.35)) * 0.66;
-    const footL = Math.sin(phase - 0.5) * 0.24;
+    const footL = Math.sin(phase - 0.5) * 0.25;
     const hipR = Math.sin(phase + Math.PI) * 0.44;
     const kneeR = Math.max(0, -Math.cos(phase + Math.PI + 0.35)) * 0.66;
-    const footR = Math.sin(phase + Math.PI - 0.5) * 0.24;
+    const footR = Math.sin(phase + Math.PI - 0.5) * 0.25;
+    const shL = -hipL * 0.66, elbL = 0.26 + Math.max(0, shL) * 0.54;
+    const shR = -hipR * 0.66, elbR = 0.26 + Math.max(0, shR) * 0.54;
 
-    const shL = -hipL * 0.68, elbL = 0.24 + Math.max(0, shL) * 0.52;
-    const shR = -hipR * 0.68, elbR = 0.24 + Math.max(0, shR) * 0.52;
-
-    const hipY = -63, shY = -106;
+    const hipY = -63, shY = -106 - breath;
     const leg = (hA, kA) => {
       const kx = Math.sin(hA) * 31, ky = hipY + Math.cos(hA) * 31, sA = hA - kA;
       return { kx, ky, ax: kx + Math.sin(sA) * 30, ay: ky + Math.cos(sA) * 30 };
@@ -215,109 +290,117 @@
       return { ex, ey, hx: ex + Math.sin(fA) * 19, hy: ey + Math.cos(fA) * 19 };
     };
     const bL = leg(hipR, kneeR), fL = leg(hipL, kneeL), bA = arm(shR, elbR), fA = arm(shL, elbL);
-
     const shaded = mode === "normal" || mode === "gray" || mode === "llc";
+
+    // Optional realistic backpack behind torso
+    if (backpack && shaded) {
+      roundRect(ctx, -18, shY + 4, 11, 32, 4);
+      ctx.fillStyle = "#334155"; ctx.fill();
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1; ctx.stroke();
+    }
 
     // 1. Back arm + hand
     drawTaperedLimb(ctx, -2, shY + 3, bA.ex, bA.ey, 5.2, 4.2, cJB, st);
     drawTaperedLimb(ctx, bA.ex, bA.ey, bA.hx, bA.hy, 4.0, 2.9, cJB, st);
-    if (cSkD) {
-      ctx.fillStyle = cSkD; ctx.beginPath(); ctx.ellipse(bA.hx, bA.hy + 2, 2.6, 3.4, 0.2, 0, Math.PI * 2); ctx.fill();
-    }
+    if (cSkD) { ctx.fillStyle = cSkD; ctx.beginPath(); ctx.ellipse(bA.hx, bA.hy + 2, 2.6, 3.4, 0.2, 0, Math.PI * 2); ctx.fill(); }
 
-    // 2. Back leg + realistic sneaker
+    // 2. Back leg + sneaker
     drawTaperedLimb(ctx, -2, hipY, bL.kx, bL.ky, 7.6, 5.5, cPB, st);
     drawTaperedLimb(ctx, bL.kx, bL.ky, bL.ax, bL.ay, 5.3, 3.6, cPB, st);
     drawRealisticShoe(ctx, bL.ax, bL.ay, footR, cSh, cSole, st);
 
-    // 3. Contoured 3D-shaded Torso (Jacket / Hoodie with shoulder slope, waist taper & collar)
+    // 3. Contoured 3D-shaded Torso
     ctx.beginPath();
     ctx.moveTo(-10, shY - 1);
     ctx.quadraticCurveTo(-1, shY - 6, 12.5, shY - 1);
-    ctx.quadraticCurveTo(14, (shY + hipY) * 0.5, 10.5, hipY + 5);
+    ctx.quadraticCurveTo(14.2, (shY + hipY) * 0.5, 10.6, hipY + 5);
     ctx.quadraticCurveTo(0, hipY + 8, -10.5, hipY + 4);
-    ctx.quadraticCurveTo(-12, (shY + hipY) * 0.5, -10, shY - 1);
+    ctx.quadraticCurveTo(-12.2, (shY + hipY) * 0.5, -10, shY - 1);
     ctx.closePath();
     if (cJ) {
       if (shaded) {
         const tg = ctx.createLinearGradient(-12, shY, 14, shY);
         tg.addColorStop(0, cJB); tg.addColorStop(0.55, cJ); tg.addColorStop(1, cJL);
         ctx.fillStyle = tg;
-      } else {
-        ctx.fillStyle = cJ;
-      }
+      } else ctx.fillStyle = cJ;
       ctx.fill();
     }
     if (st) { ctx.strokeStyle = st; ctx.lineWidth = 1.4; ctx.stroke(); }
 
-    // Subtle jacket zipper / collar detail
     if (shaded) {
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.22)";
+      // Zipper or hoodie pocket detail
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.20)";
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(4.5, shY - 2);
-      ctx.lineTo(3.5, hipY + 5);
-      ctx.stroke();
-      // Jacket collar
+      ctx.beginPath(); ctx.moveTo(4.5, shY - 2); ctx.lineTo(3.5, hipY + 5); ctx.stroke();
+      // Hoodie draped hood at back of neck
+      if (hoodie) {
+        ctx.fillStyle = cJB;
+        ctx.beginPath();
+        ctx.ellipse(-6.5, shY - 2, 6, 5.5, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Collar
       ctx.fillStyle = cJB;
-      ctx.beginPath();
-      ctx.ellipse(1, shY - 3.5, 6.2, 2.8, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(1, shY - 3.5, 6.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 4. Anatomical Neck, Jawline & Profiled Head (3D shaded)
-    drawTaperedLimb(ctx, 0, shY - 3, 1.5, shY - 12, 4.0, 3.6, cSkD, st);
-    // Head silhouette with subtle nose/chin profile facing forward (+x)
+    // 4. Anatomical Neck & Profiled Head (with subtle nod & natural eye)
+    ctx.save();
+    ctx.translate(1, shY - 4);
+    ctx.rotate(headNod);
+    drawTaperedLimb(ctx, -1, 1, 0.5, -8, 4.0, 3.6, cSkD, st);
     ctx.beginPath();
-    ctx.moveTo(-5.8, shY - 22);
-    ctx.quadraticCurveTo(-6.2, shY - 31, 1.5, shY - 31.5);
-    ctx.quadraticCurveTo(8.5, shY - 31, 9.2, shY - 23.5);
-    ctx.lineTo(10.4, shY - 20.5); // subtle nose bridge
-    ctx.lineTo(9.0, shY - 19.2);
-    ctx.quadraticCurveTo(8.8, shY - 13.5, 3.5, shY - 11.8); // chin/jaw
-    ctx.quadraticCurveTo(-3.5, shY - 12.2, -5.8, shY - 22);
+    ctx.moveTo(-6.8, -18);
+    ctx.quadraticCurveTo(-7.2, -27, 0.5, -27.5);
+    ctx.quadraticCurveTo(7.5, -27, 8.2, -19.5);
+    ctx.lineTo(9.6, -16.5);
+    ctx.lineTo(8.0, -15.2);
+    ctx.quadraticCurveTo(7.8, -9.5, 2.5, -7.8);
+    ctx.quadraticCurveTo(-4.5, -8.2, -6.8, -18);
     ctx.closePath();
     if (cSk) {
       if (shaded) {
-        const hg = ctx.createLinearGradient(-6, shY - 22, 10, shY - 22);
-        hg.addColorStop(0, cSkD); hg.addColorStop(0.6, cSk); hg.addColorStop(1, cSk);
+        const hg = ctx.createLinearGradient(-7, -18, 9, -18);
+        hg.addColorStop(0, cSkD); hg.addColorStop(0.58, cSk); hg.addColorStop(1, cSk);
         ctx.fillStyle = hg;
-      } else {
-        ctx.fillStyle = cSk;
-      }
+      } else ctx.fillStyle = cSk;
       ctx.fill();
     }
     if (st) { ctx.strokeStyle = st; ctx.lineWidth = 1.4; ctx.stroke(); }
+
+    // Subtle humane eye & brow
+    if (shaded) {
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.arc(5.4, -18.5, 0.95, 0, Math.PI * 2); ctx.fill();
+    }
 
     // Layered realistic hair cap
     if (cH) {
       ctx.beginPath();
-      ctx.moveTo(-6.2, shY - 20);
-      ctx.quadraticCurveTo(-7.2, shY - 32, 1.5, shY - 32.5);
-      ctx.quadraticCurveTo(9.2, shY - 32, 9.4, shY - 25.5);
-      ctx.quadraticCurveTo(4.5, shY - 27, 1.2, shY - 25.2);
-      ctx.quadraticCurveTo(-1.8, shY - 22.5, -2.2, shY - 18.5);
-      ctx.quadraticCurveTo(-5.0, shY - 18.5, -6.2, shY - 20);
+      ctx.moveTo(-7.2, -16);
+      ctx.quadraticCurveTo(-8.2, -28, 0.5, -28.5);
+      ctx.quadraticCurveTo(8.2, -28, 8.4, -21.5);
+      ctx.quadraticCurveTo(3.5, -23, 0.2, -21.2);
+      ctx.quadraticCurveTo(-2.8, -18.5, -3.2, -14.5);
+      ctx.quadraticCurveTo(-6.0, -14.5, -7.2, -16);
       ctx.closePath();
-      ctx.fillStyle = cH;
-      ctx.fill();
+      ctx.fillStyle = cH; ctx.fill();
     }
+    ctx.restore();
 
-    // 5. Front leg (3D cylindrical shaded) + sneaker
+    // 5. Front leg + sneaker
     const thighFill = shaded ? makeCylGrad(ctx, 2, hipY, fL.kx, fL.ky, 7.6, cPL, cP, cPB) : cP;
     const shinFill = shaded ? makeCylGrad(ctx, fL.kx, fL.ky, fL.ax, fL.ay, 5.4, cPL, cP, cPB) : cP;
     drawTaperedLimb(ctx, 2, hipY, fL.kx, fL.ky, 7.8, 5.6, thighFill, st);
     drawTaperedLimb(ctx, fL.kx, fL.ky, fL.ax, fL.ay, 5.4, 3.7, shinFill, st);
     drawRealisticShoe(ctx, fL.ax, fL.ay, footL, cSh, cSole, st);
 
-    // 6. Front arm (3D cylindrical shaded) + hand
+    // 6. Front arm + hand
     const uArmFill = shaded ? makeCylGrad(ctx, 2, shY + 3, fA.ex, fA.ey, 5.4, cJL, cJ, cJB) : cJ;
     const fArmFill = shaded ? makeCylGrad(ctx, fA.ex, fA.ey, fA.hx, fA.hy, 4.1, cJL, cJ, cJB) : cJ;
     drawTaperedLimb(ctx, 2, shY + 3, fA.ex, fA.ey, 5.5, 4.3, uArmFill, st);
     drawTaperedLimb(ctx, fA.ex, fA.ey, fA.hx, fA.hy, 4.1, 3.0, fArmFill, st);
-    if (cSk) {
-      ctx.fillStyle = cSk; ctx.beginPath(); ctx.ellipse(fA.hx, fA.hy + 2.2, 2.7, 3.6, -0.15, 0, Math.PI * 2); ctx.fill();
-    }
+    if (cSk) { ctx.fillStyle = cSk; ctx.beginPath(); ctx.ellipse(fA.hx, fA.hy + 2.2, 2.7, 3.6, -0.15, 0, Math.PI * 2); ctx.fill(); }
 
     if (mode === "hologram") {
       ctx.fillStyle = "#0d9488";
@@ -329,7 +412,7 @@
   }
 
   // =========================================================================
-  // CENTERPIECE: CONTINUOUS 6-STAGE END-TO-END VIDEO RE-ID JOURNEY
+  // CENTERPIECE: LIVELY, INTERACTIVE 6-STAGE END-TO-END JOURNEY THEATER
   // =========================================================================
   const jCanvas = document.getElementById("journeyCanvas");
   const jS = setupHiDPI(jCanvas);
@@ -337,70 +420,94 @@
   const playBtn = document.getElementById("playPauseBtn");
   const sabToggle = document.getElementById("liveSabotageToggle");
 
-  let scenario = "street"; // street | drone
+  let scenario = "street";
   let isPlaying = true;
-  let progress = 0; // 0 .. 600 (100 per stage)
+  let progress = 0;
   let sabotaged = false;
   const SPEEDS = [0.6, 1.0, 1.5];
   let speedIdx = 1;
+
+  // Interactive Sandbox State
+  const OUTFITS = {
+    blue: { name: "Blue Hoodie", col: "#2563eb", dark: "#1e40af" },
+    amber: { name: "Yellow Raincoat", col: "#d97706", dark: "#b45309" },
+    emerald: { name: "Green Parka", col: "#059669", dark: "#047857" },
+    slate: { name: "Charcoal Coat", col: "#334155", dark: "#1e293b" },
+  };
+  let alexOutfitKey = "blue";
+  let pillarPct = 33; // 0..45%
+  let hoveredCand = -1;
+  let pinnedCand = -1;
 
   document.getElementById("speedBtn").addEventListener("click", function () {
     speedIdx = (speedIdx + 1) % SPEEDS.length;
     this.textContent = "Speed: " + SPEEDS[speedIdx] + "\u00d7";
   });
 
+  document.querySelectorAll("#outfitSwatches .swatch").forEach((sw) => {
+    sw.addEventListener("click", () => {
+      document.querySelectorAll("#outfitSwatches .swatch").forEach((x) => x.classList.remove("active"));
+      sw.classList.add("active");
+      alexOutfitKey = sw.dataset.outfit;
+    });
+  });
+
+  document.getElementById("pillarWidthSlider").addEventListener("input", (e) => {
+    pillarPct = parseInt(e.target.value, 10);
+    document.getElementById("pillarWidthVal").textContent = pillarPct + "%";
+  });
+
+  // Canvas Hover & Click for Interactive Candidate Inspection in Stage 6
+  function getCanvasLogicalPos(e) {
+    const rect = jCanvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * jS.W,
+      y: ((e.clientY - rect.top) / rect.height) * jS.H,
+    };
+  }
+  jCanvas.addEventListener("mousemove", (e) => {
+    const stage = Math.min(5, Math.floor(progress / 100));
+    if (stage !== 5) { hoveredCand = -1; jCanvas.style.cursor = "default"; return; }
+    const { x, y } = getCanvasLogicalPos(e);
+    let found = -1;
+    for (let i = 0; i < 4; i++) {
+      const cx = 240 + i * 186;
+      if (x >= cx && x <= cx + 174 && y >= 68 && y <= 388) found = i;
+    }
+    hoveredCand = found;
+    jCanvas.style.cursor = found >= 0 ? "pointer" : "default";
+  });
+  jCanvas.addEventListener("mouseleave", () => { hoveredCand = -1; });
+  jCanvas.addEventListener("click", (e) => {
+    const stage = Math.min(5, Math.floor(progress / 100));
+    if (stage !== 5) return;
+    const { x, y } = getCanvasLogicalPos(e);
+    for (let i = 0; i < 4; i++) {
+      const cx = 240 + i * 186;
+      if (x >= cx && x <= cx + 174 && y >= 68 && y <= 388) {
+        pinnedCand = pinnedCand === i ? -1 : i;
+        return;
+      }
+    }
+    pinnedCand = -1;
+  });
+
   const STAGE_COPY = {
     street: [
-      {
-        title: "Stage 1: Raw Query Video Arrives From Camera 1",
-        desc: "At 9:14 AM, Camera 1 films Alex walking in a red jacket and briefly passing behind a concrete pillar. Instead of taking one still photo, HOLMES samples 16 evenly spaced frames across the full walk.",
-      },
-      {
-        title: "Stage 2: Breaking the Video into Biometric & Motion Clues",
-        desc: "HOLMES zooms in 2.25\u00d7 sharper and extracts three clothing-proof clues: a dedicated Head & Hair close-up, a Legs & Stride close-up, and Frame-to-Frame Motion (\u0394t) that tracks walking speed while ignoring static fabric.",
-      },
-      {
-        title: "Stage 3: Spotting the Pillar & Imagining the Missing Steps",
-        desc: "The Quality Detector automatically notices frames 5\u20138 are blocked by the pillar. Rather than deleting them and breaking Alex's stride, the World-Model Predictor imagines the missing steps from clean neighbor frames 4 & 9.",
-      },
-      {
-        title: "Stage 4: Stripping Away Shirt-Color Shortcuts",
-        desc: "An adversarial 'Shirt Detective' tries to guess Alex's jacket color from the features. HOLMES is trained to make the detective 50/50 blind to clothing\u2014leaving only body geometry, head shape, and walking rhythm.",
-      },
-      {
-        title: "Stage 5: Merging Into One Compact Identity Fingerprint",
-        desc: "The repaired Head, Legs, Kinematics, and Holistic streams combine into a single normalized Identity Fingerprint vector\u2014ready to compare honestly one-by-one against every person filmed on Camera 2.",
-      },
-      {
-        title: "Stage 6: Searching Camera 2 Gallery & Finding Real Alex!",
-        desc: "Pure cosine similarity scans all four afternoon Camera 2 clips. Even though Alex changed into a Blue Hoodie while a Stranger wears a Red Jacket, HOLMES locks onto Real Alex with 94% match confidence!",
-      },
+      { title: "Stage 1: Raw Query Video Arrives From Camera 1", desc: "At 9:14 AM, Camera 1 films Alex walking along a sunlit street in a red jacket, briefly passing behind a concrete pillar. HOLMES samples 16 evenly spaced frames across the full stride." },
+      { title: "Stage 2: Breaking the Video into Biometric & Motion Clues", desc: "HOLMES zooms in 2.25\u00d7 sharper and extracts three clothing-proof clues: a dedicated Head & Hair close-up, a Legs & Stride close-up, and Frame-to-Frame Motion (\u0394t)." },
+      { title: "Stage 3: Spotting the Pillar & Imagining the Missing Steps", desc: "The Quality Detector automatically spots the frames blocked by the pillar. Rather than deleting them and breaking Alex's walking rhythm, the World-Model Predictor imagines the missing steps from clean neighbor frames." },
+      { title: "Stage 4: Stripping Away Shirt-Color Shortcuts", desc: "An adversarial 'Shirt Detective' tries to guess Alex's jacket color from the features. HOLMES makes the detective 50/50 blind to clothing\u2014leaving only body geometry, head shape, and walking rhythm." },
+      { title: "Stage 5: Merging Into One Compact Identity Fingerprint", desc: "The repaired Head, Legs, Kinematics, and Holistic streams converge into a single normalized Identity Fingerprint vector\u2014ready to search Camera 2 honestly." },
+      { title: "Stage 6: Searching Camera 2 Gallery & Finding Real Alex!", desc: "Pure cosine similarity scans all four afternoon Camera 2 clips. Try changing Alex's outfit color above or hovering over any candidate to inspect why HOLMES locks onto Real Alex!" },
     ],
     drone: [
-      {
-        title: "Stage 1: Dark High-Altitude Drone Clip Arrives",
-        desc: "A nighttime drone at 95m altitude films a person from steeply overhead. To normal eyes and standard AI, the person looks like a tiny, dark, squished silhouette.",
-      },
-      {
-        title: "Stage 2: Splitting Into 6 Zero-Parameter Physics Channels",
-        desc: "Without special hardware, HOLMES expands every dark frame into Local Brightness (equalizing shadows), Sobel Outlines (crisp body silhouette), and Temporal Motion (glowing walking legs).",
-      },
-      {
-        title: "Stage 3: Subtracting Camera Angle & Lowering the Mental Camera",
-        desc: "HOLMES explicitly subtracts the 'Drone Camera-Angle Signal' from the identity vector, then uses its World-Model Predictor to mentally lower the camera from 80\u00b0 overhead down to 8\u00b0 street level.",
-      },
-      {
-        title: "Stage 4: Aligning Body Bands (Head / Chest / Waist / Legs)",
-        desc: "HOLMES slices the aligned pedestrian into 4 overlapping horizontal body bands so fine local details match even if part of the person is obscured from above.",
-      },
-      {
-        title: "Stage 5: Building the Ground-Aligned Identity Fingerprint",
-        desc: "The clean global identity, mentally canonicalized ground-view prediction, and 4 body-band cues merge into one normalized Identity Fingerprint for street-camera search.",
-      },
-      {
-        title: "Stage 6: Searching Ground Street Cameras & Finding the Match!",
-        desc: "HOLMES compares the drone's ground-aligned fingerprint against street-level CCTV clips using pure cosine similarity\u2014matching the exact person from 95m in the air down to street level!",
-      },
+      { title: "Stage 1: Dark High-Altitude Drone Clip Arrives", desc: "A nighttime drone at 95m altitude films a person crossing a dimly lit courtyard from steeply overhead. To normal eyes and standard AI, the person looks like a tiny, dark, squished dot." },
+      { title: "Stage 2: Splitting Into 6 Zero-Parameter Physics Channels", desc: "Without special hardware, HOLMES expands every dark frame into Local Brightness (equalizing shadows), Sobel Outlines (crisp body silhouette), and Temporal Motion (glowing walking legs)." },
+      { title: "Stage 3: Subtracting Camera Angle & Lowering the Mental Camera", desc: "HOLMES subtracts the 'Drone Camera-Angle Signal' from the identity vector, then uses its World-Model Predictor to mentally lower the camera from 80\u00b0 overhead down to 8\u00b0 street level." },
+      { title: "Stage 4: Aligning Body Bands (Head / Chest / Waist / Legs)", desc: "HOLMES slices the aligned pedestrian into 4 overlapping horizontal body bands so fine local details match even if part of the person is obscured from above." },
+      { title: "Stage 5: Building the Ground-Aligned Identity Fingerprint", desc: "The clean global identity, mentally canonicalized ground-view prediction, and 4 body-band cues merge into one normalized Identity Fingerprint for street-camera search." },
+      { title: "Stage 6: Searching Ground Street Cameras & Finding the Match!", desc: "HOLMES compares the drone's ground-aligned fingerprint against street-level CCTV clips using pure cosine similarity. Hover over any candidate to inspect the biometric breakdown!" },
     ],
   };
 
@@ -428,6 +535,9 @@
       b.classList.add("active");
       scenario = b.dataset.scen;
       progress = 0;
+      pinnedCand = -1;
+      document.getElementById("outfitControl").style.display = scenario === "street" ? "inline-flex" : "none";
+      document.getElementById("pillarControl").style.display = scenario === "street" ? "inline-flex" : "none";
       document.getElementById("sabotageLabel").textContent =
         scenario === "street"
           ? 'Turn OFF "Ignore Clothes & Repair" (Normal AI)'
@@ -439,6 +549,7 @@
   document.querySelectorAll("#stageStepper .step-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       progress = parseInt(tab.dataset.stage, 10) * 100 + 2;
+      pinnedCand = -1;
       updateStageUI();
     });
   });
@@ -454,16 +565,14 @@
   });
 
   document.getElementById("restartBtn").addEventListener("click", () => {
-    progress = 0;
-    isPlaying = true;
+    progress = 0; isPlaying = true; pinnedCand = -1;
     playBtn.textContent = "Pause";
     updateStageUI();
   });
 
   sabToggle.addEventListener("change", (e) => {
     sabotaged = e.target.checked;
-    const box = document.querySelector(".live-sabotage-box");
-    box.classList.toggle("sabotaged", sabotaged);
+    document.querySelector(".live-sabotage-box").classList.toggle("sabotaged", sabotaged);
     document.getElementById("sabotageHint").textContent = sabotaged
       ? "Key HOLMES mechanisms are OFF! Jump to Stage 6 to watch the gallery match fail."
       : "Currently running full HOLMES. Toggle this ON to watch what happens when key mechanisms are removed!";
@@ -477,9 +586,8 @@
     ctx.fillRect(0, 0, W, H);
 
     const stage = Math.min(5, Math.floor(progress / 100));
-    const localP = (progress % 100) / 100; // 0..1 inside current stage
+    const localP = (progress % 100) / 100;
 
-    // Subtle top progress ribbon inside canvas
     ctx.fillStyle = "#f1f5f9";
     ctx.fillRect(0, 0, W, 6);
     ctx.fillStyle = sabotaged ? "#dc2626" : "#2563eb";
@@ -493,123 +601,115 @@
     else renderStage6(ctx, W, H, localP);
   }
 
-  // STAGE 1: RAW QUERY VIDEO -> 16-FRAME FILMSTRIP
+  // STAGE 1: LIVING STREET / NIGHT COURTYARD -> 16-FRAME FILMSTRIP
   function renderStage1(ctx, W, H, p) {
-    // Left: Live Camera Feed
-    roundRect(ctx, 26, 30, 380, 370, 14);
-    ctx.fillStyle = scenario === "drone" ? "#cbd5e1" : "#f8fafc";
-    ctx.fill();
-    if (scenario === "street") drawLightFloor(ctx, 26, 30, 380, 370, 240);
+    if (scenario === "street") drawLivingStreet(ctx, 26, 28, 382, 374, 248);
+    else drawNightCourtyard(ctx, 26, 28, 382, 374, true);
+
+    roundRect(ctx, 26, 28, 382, 374, 10);
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.stroke();
 
+    // Subtle REC pill
+    roundRect(ctx, 38, 40, 214, 22, 6);
+    ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.fill();
     ctx.fillStyle = "#dc2626";
-    ctx.beginPath(); ctx.arc(46, 54, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#334155";
-    ctx.font = "700 11px 'JetBrains Mono', monospace";
-    ctx.fillText(scenario === "street" ? "CAM-01 (STREET) \u00b7 09:14:22" : "UAV-01 (DRONE 95m) \u00b7 22:41:08", 58, 58);
+    ctx.beginPath(); ctx.arc(50, 51, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0f172a"; ctx.font = "700 10px 'JetBrains Mono', monospace";
+    ctx.fillText(scenario === "street" ? "CAM-01 STREET \u00b7 09:14:22" : "UAV-01 95m \u00b7 22:41:08", 60, 55);
 
-    // Walking person moving continuously left -> right across camera
-    const walkX = 76 + p * 270;
-    const pillarL = 178, pillarW = 74;
-    const behind = scenario === "street" && walkX > pillarL - 4 && walkX < pillarL + pillarW + 4;
+    const walkX = 76 + p * 276;
+    const pW = Math.round((pillarPct / 100) * 230);
+    const pL = 217 - pW / 2;
+    const behind = scenario === "street" && pW > 8 && walkX > pL - 4 && walkX < pL + pW + 4;
 
     if (!behind) {
-      drawPedestrian(ctx, walkX, 345, 175, {
-        phase: t * 4.2,
-        jacket: "#dc2626", jacketDark: "#991b1b",
+      drawPedestrian(ctx, walkX, 348, 178, {
+        phase: t * 3.8, jacket: "#dc2626", jacketDark: "#991b1b",
         mode: scenario === "drone" ? "dark" : "normal",
         foreshorten: scenario === "drone" ? 0.56 : 1,
+        backpack: scenario === "street",
       });
     }
-    if (scenario === "street") {
-      const g = ctx.createLinearGradient(pillarL, 0, pillarL + pillarW, 0);
-      g.addColorStop(0, "#cbd5e1"); g.addColorStop(0.4, "#e2e8f0"); g.addColorStop(1, "#94a3b8");
-      ctx.fillStyle = g;
-      ctx.fillRect(pillarL, 84, pillarW, 264);
-      ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(pillarL, 84, pillarW, 264);
-      ctx.fillStyle = "#475569"; ctx.font = "700 9.5px 'JetBrains Mono', monospace";
-      ctx.fillText("PILLAR", pillarL + 17, 106);
+    if (scenario === "street" && pW > 8) {
+      const g = ctx.createLinearGradient(pL, 0, pL + pW, 0);
+      g.addColorStop(0, "#cbd5e1"); g.addColorStop(0.35, "#e2e8f0"); g.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = g; ctx.fillRect(pL, 84, pW, 268);
+      ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(pL, 84, pW, 268);
+      if (pW >= 46) {
+        ctx.fillStyle = "#334155"; ctx.font = "700 9px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center"; ctx.fillText("PILLAR", pL + pW / 2, 104); ctx.textAlign = "left";
+      }
     }
 
-    drawArrow(ctx, 422, 215, 474, 215, "#2563eb");
+    drawArrow(ctx, 424, 215, 474, 215, "#2563eb");
 
-    // Right: Sampling 6 representative frames from the 16-frame clip
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "700 14px 'Inter', sans-serif";
-    ctx.fillText("Sampling 16 Evenly Spaced Frames", 494, 58);
-    ctx.fillStyle = "#475569";
-    ctx.font = "500 12px 'Inter', sans-serif";
-    ctx.fillText("Captures the person's complete walking cycle from start to finish.", 494, 78);
+    ctx.fillStyle = "#0f172a"; ctx.font = "700 14.5px 'Inter', sans-serif";
+    ctx.fillText("Sampling 16 Evenly Spaced Frames", 494, 56);
+    ctx.fillStyle = "#475569"; ctx.font = "500 12px 'Inter', sans-serif";
+    ctx.fillText("Captures the person's full natural walk from start to finish.", 494, 76);
 
     const revealed = Math.max(1, Math.ceil(p * 6));
+    const blkCount = pillarPct === 0 ? 0 : pillarPct <= 20 ? 1 : 2;
     for (let i = 0; i < 6; i++) {
       const col = i % 3, row = Math.floor(i / 3);
-      const fx = 494 + col * 160, fy = 102 + row * 154;
+      const fx = 494 + col * 160, fy = 100 + row * 156;
       const active = i < revealed;
-      roundRect(ctx, fx, fy, 144, 138, 10);
-      ctx.fillStyle = active ? (scenario === "drone" ? "#cbd5e1" : "#f8fafc") : "#f1f5f9";
+      roundRect(ctx, fx, fy, 144, 140, 10);
+      ctx.fillStyle = active ? (scenario === "drone" ? "#94a3b8" : "#f8fafc") : "#f1f5f9";
       ctx.fill();
       ctx.strokeStyle = active ? "#2563eb" : "#e2e8f0";
-      ctx.lineWidth = active ? 1.6 : 1;
-      ctx.stroke();
+      ctx.lineWidth = active ? 1.6 : 1; ctx.stroke();
 
       if (active) {
-        const isPillarFrame = scenario === "street" && (i === 2 || i === 3);
-        if (isPillarFrame) {
-          ctx.fillStyle = "#cbd5e1";
-          ctx.fillRect(fx + 44, fy + 22, 56, 94);
-          ctx.fillStyle = "#dc2626";
-          ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+        const isBlk = scenario === "street" && ((blkCount === 1 && i === 2) || (blkCount === 2 && (i === 2 || i === 3)));
+        if (isBlk) {
+          ctx.fillStyle = "#cbd5e1"; ctx.fillRect(fx + 42, fy + 22, 60, 94);
+          ctx.fillStyle = "#dc2626"; ctx.font = "700 9.5px 'JetBrains Mono', monospace";
           ctx.fillText("BLOCKED", fx + 48, fy + 74);
         } else {
-          drawPedestrian(ctx, fx + 72, fy + 116, 92, {
-            phase: i * 1.1 + t * 1.5,
-            jacket: "#dc2626", jacketDark: "#991b1b",
+          drawPedestrian(ctx, fx + 72, fy + 116, 94, {
+            phase: i * 1.1 + t * 1.4, jacket: "#dc2626", jacketDark: "#991b1b",
             mode: scenario === "drone" ? "dark" : "normal",
             foreshorten: scenario === "drone" ? 0.56 : 1,
+            backpack: scenario === "street",
           });
         }
-        ctx.fillStyle = "#334155";
-        ctx.font = "600 9.5px 'JetBrains Mono', monospace";
-        ctx.fillText("Frame " + (i * 3 + 1), fx + 10, fy + 130);
+        ctx.fillStyle = "#334155"; ctx.font = "600 9.5px 'JetBrains Mono', monospace";
+        ctx.fillText("Frame " + (i * 3 + 1), fx + 10, fy + 132);
       }
     }
   }
 
-  // STAGE 2: EXTRACTING VISUAL CLUES (BIOMETRIC CROPS vs 6-CH PHYSICS)
+  // STAGE 2: EXTRACTING BIOMETRIC CLUES / 6-CHANNEL PHYSICS
   function renderStage2(ctx, W, H, p) {
-    // Left: Source frame
-    roundRect(ctx, 26, 44, 240, 352, 12);
-    ctx.fillStyle = scenario === "drone" ? "#cbd5e1" : "#f8fafc";
-    ctx.fill();
-    if (scenario === "street") drawLightFloor(ctx, 26, 44, 240, 352, 246);
+    if (scenario === "street") drawLivingStreet(ctx, 26, 40, 240, 356, 248);
+    else drawNightCourtyard(ctx, 26, 40, 240, 356, true);
+    roundRect(ctx, 26, 40, 240, 356, 10);
     ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
 
     drawPedestrian(ctx, 146, 354, 210, {
-      phase: t * 3.4, jacket: "#dc2626", jacketDark: "#991b1b",
+      phase: t * 3.2, jacket: "#dc2626", jacketDark: "#991b1b",
       mode: scenario === "drone" ? "dark" : "normal",
       foreshorten: scenario === "drone" ? 0.56 : 1,
+      backpack: scenario === "street",
     });
 
     if (scenario === "street") {
-      drawCornerBrackets(ctx, 108, 128, 76, 56, 9, "#0d9488", 2.2);
-      drawCornerBrackets(ctx, 94, 250, 104, 106, 10, "#2563eb", 2.2);
+      drawCornerBrackets(ctx, 108, 124, 76, 56, 9, "#0d9488", 2.2);
+      drawCornerBrackets(ctx, 94, 248, 104, 108, 10, "#2563eb", 2.2);
 
-      // 3 Animated Extracted Clue Cards sliding in from left
       const cards = [
-        { y: 44, title: "1. Head & Hair Close-Up (2.25\u00d7 Zoom)", desc: "Extracts hair, cranial contour & facial shape\u2014never changes with outfits.", col: "#0d9488", draw: "head" },
-        { y: 168, title: "2. Legs & Stride Close-Up", desc: "Captures leg proportions, stance width & footwear (#1 cloth-free clue).", col: "#2563eb", draw: "legs" },
+        { y: 40, title: "1. Head & Hair Close-Up (2.25\u00d7 Zoom)", desc: "Extracts hair, cranial contour & facial profile\u2014never changes with coats.", col: "#0d9488", draw: "head" },
+        { y: 166, title: "2. Legs & Stride Close-Up", desc: "Captures leg proportions, stance width & footwear (#1 cloth-free clue).", col: "#2563eb", draw: "legs" },
         { y: 292, title: "3. Frame-to-Frame Walking Motion (\u0394t)", desc: "Subtracts consecutive frames so static shirt color vanishes, leaving pure gait rhythm.", col: "#d97706", draw: "wave" },
       ];
       cards.forEach((c, idx) => {
-        const slide = Math.min(1, Math.max(0, (p - idx * 0.18) * 2.2));
-        const cx = 340 + (1 - slide) * 40;
-        ctx.save();
-        ctx.globalAlpha = 0.25 + slide * 0.75;
+        const slide = Math.min(1, Math.max(0, (p - idx * 0.16) * 2.2));
+        const cx = 340 + (1 - slide) * 34;
+        ctx.save(); ctx.globalAlpha = 0.25 + slide * 0.75;
         roundRect(ctx, cx, c.y, 630, 104, 12);
         ctx.fillStyle = "#f8fafc"; ctx.fill();
         ctx.strokeStyle = c.col; ctx.lineWidth = 1.6; ctx.stroke();
-
         ctx.fillStyle = "#0f172a"; ctx.font = "700 13.5px 'Inter', sans-serif";
         ctx.fillText(c.title, cx + 20, c.y + 34);
         ctx.fillStyle = "#475569"; ctx.font = "500 12px 'Inter', sans-serif";
@@ -619,7 +719,7 @@
           ctx.strokeStyle = "#d97706"; ctx.lineWidth = 2.2;
           ctx.beginPath();
           for (let x = cx + 20; x < cx + 590; x += 3) {
-            const wy = c.y + 82 + Math.sin(x * 0.06 + t * 5) * 10;
+            const wy = c.y + 82 + Math.sin(x * 0.06 + t * 4.5) * 10;
             if (x === cx + 20) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
           }
           ctx.stroke();
@@ -630,13 +730,12 @@
         ctx.restore();
       });
 
-      drawArrow(ctx, 184, 156, 332, 96, "#0d9488");
-      drawArrow(ctx, 198, 300, 332, 220, "#2563eb");
+      drawArrow(ctx, 184, 152, 332, 92, "#0d9488");
+      drawArrow(ctx, 198, 298, 332, 218, "#2563eb");
       drawArrow(ctx, 266, 340, 332, 344, "#d97706");
     } else {
-      // Drone Mode: Fan out into 4 synchronized physics channels!
-      ctx.fillStyle = "#0f172a"; ctx.font = "700 14px 'Inter', sans-serif";
-      ctx.fillText("Zero-Parameter 6-Channel Night-Vision Expansion", 324, 48);
+      ctx.fillStyle = "#0f172a"; ctx.font = "700 14.5px 'Inter', sans-serif";
+      ctx.fillText("Zero-Parameter 6-Channel Night-Vision Expansion", 324, 46);
       const chans = [
         { name: "RGB (Raw Night)", mode: "dark", col: "#64748b", note: "Faded in darkness" },
         { name: "Local Brightness", mode: "llc", col: "#0f172a", note: "Shadows equalized" },
@@ -647,70 +746,77 @@
         const bx = 324 + idx * 164;
         const rev = sabotaged && idx > 0 ? 0.25 : Math.min(1, Math.max(0.15, (p - idx * 0.14) * 2.5));
         ctx.save(); ctx.globalAlpha = rev;
-        roundRect(ctx, bx, 72, 150, 316, 12);
-        ctx.fillStyle = ch.mode === "dark" ? "#cbd5e1" : "#f8fafc"; ctx.fill();
+        roundRect(ctx, bx, 70, 150, 322, 12);
+        ctx.fillStyle = ch.mode === "dark" ? "#94a3b8" : "#f8fafc"; ctx.fill();
         ctx.strokeStyle = ch.col; ctx.lineWidth = 1.6; ctx.stroke();
         ctx.fillStyle = "#0f172a"; ctx.font = "700 11.5px 'Inter', sans-serif";
-        ctx.fillText(ch.name, bx + 12, 96);
-        drawPedestrian(ctx, bx + 75, 290, 145, { phase: t * 3.4, mode: ch.mode, foreshorten: 0.56 });
+        ctx.fillText(ch.name, bx + 12, 94);
+        drawPedestrian(ctx, bx + 75, 292, 148, { phase: t * 3.2, mode: ch.mode, foreshorten: 0.56 });
         ctx.fillStyle = "#475569"; ctx.font = "600 10.5px 'Inter', sans-serif";
-        ctx.fillText(ch.note, bx + 12, 366);
+        ctx.fillText(ch.note, bx + 12, 370);
         ctx.restore();
       });
       drawArrow(ctx, 270, 220, 316, 220, "#2563eb");
     }
   }
 
-  // STAGE 3: REPAIRING BLOCKED FRAMES (STREET) OR LOWERING CAMERA ANGLE (DRONE)
+  // STAGE 3: REPAIRING BLOCKED STEPS (DYNAMIC PILLAR WIDTH!) OR LOWERING DRONE VIEW
   function renderStage3(ctx, W, H, p) {
     if (scenario === "street") {
       ctx.fillStyle = "#0f172a"; ctx.font = "700 15px 'Inter', sans-serif";
       ctx.fillText(
-        sabotaged ? "SABOTAGED: Blocked Frames Are Deleted (Stride Rhythm Breaks!)" : "World-Model Predictor Imagines Missing Steps Behind the Pillar",
-        26, 38
+        pillarPct === 0
+          ? "No Obstacle Present: All 12 Frames Pass Cleanly"
+          : sabotaged
+          ? "SABOTAGED: Blocked Frames Deleted (Stride Rhythm Breaks!)"
+          : "World-Model Predictor Imagines Missing Steps Behind the Pillar",
+        26, 36
       );
 
-      // Top corridor with person walking behind pillar
-      roundRect(ctx, 26, 54, W - 52, 190, 12);
-      ctx.fillStyle = "#f8fafc"; ctx.fill();
-      drawLightFloor(ctx, 26, 54, W - 52, 190, 168);
+      drawLivingStreet(ctx, 26, 52, W - 52, 192, 168);
+      roundRect(ctx, 26, 52, W - 52, 192, 10);
       ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
 
-      const walkX = 90 + p * 800;
-      const pL = 390, pW = 210;
-      const behind = walkX > pL - 6 && walkX < pL + pW + 6;
+      const walkX = 88 + p * 804;
+      const pW = Math.round((pillarPct / 100) * 580);
+      const pL = W / 2 - pW / 2;
+      const behind = pW > 8 && walkX > pL - 6 && walkX < pL + pW + 6;
+
       if (!behind) {
-        drawPedestrian(ctx, walkX, 232, 126, { phase: t * 4.2, jacket: "#dc2626", jacketDark: "#991b1b" });
+        drawPedestrian(ctx, walkX, 232, 128, { phase: t * 3.8, jacket: "#dc2626", jacketDark: "#991b1b", backpack: true });
       }
-      const g = ctx.createLinearGradient(pL, 0, pL + pW, 0);
-      g.addColorStop(0, "#cbd5e1"); g.addColorStop(0.35, "#e2e8f0"); g.addColorStop(1, "#94a3b8");
-      ctx.fillStyle = g; ctx.fillRect(pL, 56, pW, 186);
-      ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(pL, 56, pW, 186);
-      ctx.fillStyle = "#334155"; ctx.font = "700 11px 'JetBrains Mono', monospace";
-      ctx.fillText("PILLAR (FRAMES 5\u20138 BLOCKED)", pL + 16, 78);
+      if (pW > 8) {
+        const g = ctx.createLinearGradient(pL, 0, pL + pW, 0);
+        g.addColorStop(0, "#cbd5e1"); g.addColorStop(0.35, "#e2e8f0"); g.addColorStop(1, "#94a3b8");
+        ctx.fillStyle = g; ctx.fillRect(pL, 54, pW, 188);
+        ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(pL, 54, pW, 188);
+        ctx.fillStyle = "#334155"; ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center"; ctx.fillText(`PILLAR (${pillarPct}% BLOCKED)`, pL + pW / 2, 76); ctx.textAlign = "left";
 
-      if (behind && !sabotaged) {
-        drawPedestrian(ctx, walkX, 232, 126, { phase: t * 4.2, mode: "hologram" });
-      } else if (behind && sabotaged) {
-        ctx.fillStyle = "#dc2626"; ctx.font = "700 13px 'Inter', sans-serif";
-        ctx.fillText("\u2717 FRAMES DROPPED", pL + 36, 154);
+        if (behind && !sabotaged) {
+          drawPedestrian(ctx, walkX, 232, 128, { phase: t * 3.8, mode: "hologram" });
+        } else if (behind && sabotaged) {
+          ctx.fillStyle = "#dc2626"; ctx.font = "700 12.5px 'Inter', sans-serif";
+          ctx.textAlign = "center"; ctx.fillText("\u2717 FRAMES DROPPED", pL + pW / 2, 154); ctx.textAlign = "left";
+        }
       }
 
-      // Bottom: 12-frame quality attention bar chart + rollout arcs
+      // Dynamic 12-frame quality attention bar chart reflecting pillarPct!
+      const nBlk = Math.round((pillarPct / 100) * 12);
+      const blkStart = Math.floor((12 - nBlk) / 2);
+      const blkEnd = blkStart + nBlk - 1;
       const baseY = 384, maxH = 88;
       for (let i = 0; i < 12; i++) {
         const bx = 42 + i * 78;
-        const blk = i >= 4 && i <= 7;
+        const blk = nBlk > 0 && i >= blkStart && i <= blkEnd;
         const q = blk ? 0.16 : 0.78 + 0.14 * Math.sin(i * 1.1);
         ctx.fillStyle = blk ? "#fecaca" : "#2563eb";
-        roundRect(ctx, bx, baseY - q * maxH, 54, q * maxH, 6);
-        ctx.fill();
+        roundRect(ctx, bx, baseY - q * maxH, 54, q * maxH, 6); ctx.fill();
 
         if (blk && !sabotaged) {
           const rec = Math.min(1, p * 1.4) * 0.78 * maxH;
           ctx.fillStyle = "#0d9488";
-          roundRect(ctx, bx, baseY - rec, 54, rec, 6);
-          ctx.fill();
+          roundRect(ctx, bx, baseY - rec, 54, rec, 6); ctx.fill();
         } else if (blk && sabotaged) {
           ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.5;
           ctx.beginPath();
@@ -721,65 +827,55 @@
         ctx.fillStyle = "#475569"; ctx.font = "600 10.5px 'JetBrains Mono', monospace";
         ctx.fillText("t" + (i + 1), bx + 18, baseY + 18);
       }
-      if (!sabotaged) {
-        const lx = 42 + 3 * 78 + 27, rx = 42 + 8 * 78 + 27, mx = (lx + rx) / 2;
+      if (nBlk > 0 && !sabotaged) {
+        const lIdx = Math.max(0, blkStart - 1), rIdx = Math.min(11, blkEnd + 1);
+        const lx = 42 + lIdx * 78 + 27, rx = 42 + rIdx * 78 + 27, mx = (lx + rx) / 2;
         ctx.strokeStyle = "#0d9488"; ctx.setLineDash([5, 4]); ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(lx, baseY - 82); ctx.quadraticCurveTo(mx, baseY - 118, mx - 30, baseY - 76);
-        ctx.moveTo(rx, baseY - 82); ctx.quadraticCurveTo(mx, baseY - 118, mx + 30, baseY - 76);
+        ctx.moveTo(lx, baseY - 82); ctx.quadraticCurveTo(mx, baseY - 118, mx - 24, baseY - 76);
+        ctx.moveTo(rx, baseY - 82); ctx.quadraticCurveTo(mx, baseY - 118, mx + 24, baseY - 76);
         ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = "#0f766e"; ctx.font = "700 11px 'Inter', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Predictor P\u03c6 rolls out missing gait features from clean frames t4 & t9", mx, baseY - 106);
+        ctx.fillText(`Predictor P\u03c6 rolls out ${nBlk} missing steps from clean neighbors t${lIdx + 1} & t${rIdx + 1}`, mx, baseY - 106);
         ctx.textAlign = "left";
       }
     } else {
-      // Drone Mode: Viewpoint Subtraction + Animated Camera Frustum Lowering 80° -> 8°
       const frac = sabotaged ? 0 : Math.min(1, p * 1.15);
-      // Left: Viewpoint Subtraction Card
       roundRect(ctx, 26, 44, 410, 352, 14);
-      ctx.fillStyle = "#f8fafc"; ctx.fill();
-      ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
-
+      ctx.fillStyle = "#f8fafc"; ctx.fill(); ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
       ctx.fillStyle = "#0f172a"; ctx.font = "700 14px 'Inter', sans-serif";
       ctx.fillText("Step A: Subtract Camera-Angle Bias", 46, 80);
 
-      const eqBoxes = [
+      [
         { y: 108, label: "Raw Drone Fingerprint", val: "Mixes Identity + Steep Angle", col: "#d97706", bg: "#fffbeb" },
         { y: 196, label: "\u2212 Detected Camera-Angle Signal", val: sabotaged ? "SKIPPED (Sabotaged!)" : "Isolated & Subtracted Out", col: "#dc2626", bg: "#fef2f2" },
         { y: 284, label: "= Clean Person Identity", val: sabotaged ? "Still Corrupted by Drone Angle" : "Ready for Street Comparison!", col: "#0d9488", bg: "#f0fdfa" },
-      ];
-      eqBoxes.forEach((b) => {
+      ].forEach((b) => {
         roundRect(ctx, 46, b.y, 370, 68, 10);
-        ctx.fillStyle = b.bg; ctx.fill();
-        ctx.strokeStyle = b.col; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = "#0f172a"; ctx.font = "700 12.5px 'Inter', sans-serif";
-        ctx.fillText(b.label, 62, b.y + 28);
-        ctx.fillStyle = "#475569"; ctx.font = "500 11.5px 'Inter', sans-serif";
-        ctx.fillText(b.val, 62, b.y + 50);
+        ctx.fillStyle = b.bg; ctx.fill(); ctx.strokeStyle = b.col; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "#0f172a"; ctx.font = "700 12.5px 'Inter', sans-serif"; ctx.fillText(b.label, 62, b.y + 28);
+        ctx.fillStyle = "#475569"; ctx.font = "500 11.5px 'Inter', sans-serif"; ctx.fillText(b.val, 62, b.y + 50);
       });
 
       drawArrow(ctx, 442, 220, 480, 220, "#2563eb");
 
-      // Right: 3D Mental Camera Lowering Frustum
-      roundRect(ctx, 488, 44, 486, 352, 14);
-      ctx.fillStyle = "#ffffff"; ctx.fill();
-      drawLightFloor(ctx, 488, 44, 486, 352, 240);
+      drawLivingStreet(ctx, 488, 44, 486, 352, 240);
+      roundRect(ctx, 488, 44, 486, 352, 10);
       ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
-
       ctx.fillStyle = "#0f172a"; ctx.font = "700 14px 'Inter', sans-serif";
-      ctx.fillText("Step B: Mentally Lower Drone View to Street Level", 510, 80);
+      ctx.fillText("Step B: Mentally Lower Drone View to Street Level", 510, 76);
 
       const camAngle = (1 - frac) * 72 + 8;
       const rad = (camAngle * Math.PI) / 180;
-      const pivX = 790, pivY = 338, dist = 210;
+      const pivX = 790, pivY = 342, dist = 210;
       const camX = pivX - Math.cos(rad) * dist, camY = pivY - Math.sin(rad) * dist;
 
-      ctx.strokeStyle = "rgba(37,99,235,0.3)"; ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(37,99,235,0.32)"; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.arc(pivX, pivY, dist, Math.PI, Math.PI * 1.48); ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = "rgba(37,99,235,0.08)";
+      ctx.fillStyle = "rgba(37,99,235,0.09)";
       ctx.beginPath(); ctx.moveTo(camX, camY);
       ctx.lineTo(pivX - 30, pivY - 170 * (0.48 + frac * 0.52));
       ctx.lineTo(pivX + 34, pivY + 8); ctx.closePath(); ctx.fill();
@@ -788,32 +884,27 @@
       ctx.fillStyle = "#1e40af"; ctx.font = "700 12px 'JetBrains Mono', monospace";
       ctx.fillText(Math.round(camAngle) + "\u00b0", camX - 28, camY - 14);
 
-      drawPedestrian(ctx, pivX, pivY, 178, {
-        phase: t * 3.2, jacket: "#0d9488", jacketDark: "#115e59",
-        foreshorten: 0.48 + frac * 0.52,
-      });
+      drawPedestrian(ctx, pivX, pivY, 178, { phase: t * 3.1, jacket: "#0d9488", jacketDark: "#115e59", foreshorten: 0.48 + frac * 0.52 });
     }
   }
 
-  // STAGE 4: STRIPPING SHORTCUTS (ANTI-CLOTHING ADVERSARIAL GAME / 4-BANDS)
+  // STAGE 4: STRIPPING SHORTCUTS + LIVE EMBEDDING MAP
   function renderStage4(ctx, W, H, p) {
     const cleanP = sabotaged ? 0 : Math.min(1, p * 1.25);
+    const out = OUTFITS[alexOutfitKey];
 
-    // Left: Adversarial Shirt Detective / 4-Band Slicer
     roundRect(ctx, 26, 36, 440, 368, 14);
-    ctx.fillStyle = "#f8fafc"; ctx.fill();
-    ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
+    ctx.fillStyle = "#f8fafc"; ctx.fill(); ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
 
     if (scenario === "street") {
       ctx.fillStyle = "#0f172a"; ctx.font = "700 15px 'Inter', sans-serif";
       ctx.fillText("The 'Shirt Detective' Adversarial Test", 48, 72);
       ctx.fillStyle = "#475569"; ctx.font = "500 12px 'Inter', sans-serif";
-      ctx.fillText("A mini detective tries to guess the shirt color from HOLMES's features.", 48, 94);
+      ctx.fillText("A mini detective tries to guess the outfit from HOLMES's features.", 48, 94);
 
-      const shirtGuess = 96 - cleanP * 46; // drops 96% -> 50% (random!)
-      const idKeep = 78 + cleanP * 18; // rises 78% -> 96%
+      const shirtGuess = 96 - cleanP * 46;
+      const idKeep = 78 + cleanP * 18;
 
-      // Gauge 1: Shirt Color Guess
       ctx.fillStyle = "#0f172a"; ctx.font = "700 12.5px 'Inter', sans-serif";
       ctx.fillText("Can Detective Guess Shirt Color?", 48, 146);
       ctx.fillStyle = shirtGuess > 65 ? "#dc2626" : "#0d9488";
@@ -823,7 +914,6 @@
       ctx.fillStyle = shirtGuess > 65 ? "#dc2626" : "#0d9488";
       roundRect(ctx, 48, 158, 392 * (shirtGuess / 100), 18, 9); ctx.fill();
 
-      // Gauge 2: Identity Clue Strength
       ctx.fillStyle = "#0f172a"; ctx.font = "700 12.5px 'Inter', sans-serif";
       ctx.fillText("Body, Head & Gait Identity Signal:", 48, 224);
       ctx.fillStyle = "#2563eb"; ctx.font = "700 14px 'JetBrains Mono', monospace";
@@ -837,36 +927,29 @@
       ctx.strokeStyle = sabotaged ? "#fca5a5" : "#99f6e4"; ctx.stroke();
       ctx.fillStyle = sabotaged ? "#991b1b" : "#115e59";
       ctx.font = "600 12px 'Inter', sans-serif";
-      ctx.fillText(sabotaged ? "\u2717 Without this rule, Red Jacket stays baked in!" : "\u2713 Result: Shirt color is completely erased!", 64, 322);
+      ctx.fillText(sabotaged ? "\u2717 Without this rule, Red Jacket stays baked in!" : "\u2713 Result: Outfit color is completely erased!", 64, 322);
       ctx.font = "500 11.5px 'Inter', sans-serif";
       ctx.fillText(sabotaged ? "Accuracy drops \u22122.4 to \u22123.5 pts on strangers." : "Only clothing-proof biometrics remain.", 64, 346);
     } else {
       ctx.fillStyle = "#0f172a"; ctx.font = "700 15px 'Inter', sans-serif";
       ctx.fillText("4 Overlapping Horizontal Body Bands", 48, 72);
       drawPedestrian(ctx, 160, 366, 235, { phase: t * 3.0, jacket: "#0d9488", jacketDark: "#115e59" });
-      const bands = ["Band 1: Head & Shoulders", "Band 2: Upper Torso", "Band 3: Waist & Hips", "Band 4: Legs & Shoes"];
-      bands.forEach((b, i) => {
+      ["Band 1: Head & Shoulders", "Band 2: Upper Torso", "Band 3: Waist & Hips", "Band 4: Legs & Shoes"].forEach((b, i) => {
         const by = 114 + i * 62;
         if (!sabotaged) {
-          ctx.fillStyle = "rgba(37, 99, 235, 0.09)";
-          ctx.fillRect(102, by, 116, 58);
+          ctx.fillStyle = "rgba(37, 99, 235, 0.09)"; ctx.fillRect(102, by, 116, 58);
           ctx.strokeStyle = "#2563eb"; ctx.strokeRect(102, by, 116, 58);
         }
-        ctx.fillStyle = sabotaged ? "#94a3b8" : "#0f172a";
-        ctx.font = "600 12px 'Inter', sans-serif";
+        ctx.fillStyle = sabotaged ? "#94a3b8" : "#0f172a"; ctx.font = "600 12px 'Inter', sans-serif";
         ctx.fillText(b, 236, by + 34);
       });
     }
 
-    // Right: Animated Embedding Space Re-Clustering Live!
     roundRect(ctx, 492, 36, 482, 368, 14);
-    ctx.fillStyle = "#ffffff"; ctx.fill();
-    ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
-
+    ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
     ctx.fillStyle = "#0f172a"; ctx.font = "700 14px 'Inter', sans-serif";
     ctx.fillText(sabotaged ? "Embedding Map: Grouped by Shirt Color (Wrong!)" : "Embedding Map: Grouped by Real Identity (Correct!)", 514, 70);
 
-    // 2 Cluster Halos
     const c1 = { x: 630, y: 230 }, c2 = { x: 840, y: 230 };
     [c1, c2].forEach((c, i) => {
       ctx.fillStyle = sabotaged ? (i === 0 ? "rgba(220,38,38,0.08)" : "rgba(37,99,235,0.08)") : "rgba(13,148,136,0.08)";
@@ -874,14 +957,13 @@
       ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(c.x, c.y, 78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#334155"; ctx.font = "700 11.5px 'Inter', sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(sabotaged ? (i === 0 ? "Red Jacket Group" : "Blue Hoodie Group") : (i === 0 ? "Alex (Any Outfit!)" : "Stranger (Any Outfit!)"), c.x, c.y - 88);
+      ctx.fillText(sabotaged ? (i === 0 ? "Red Jacket Group" : out.name + " Group") : (i === 0 ? "Alex (Any Outfit!)" : "Stranger (Any Outfit!)"), c.x, c.y - 88);
     });
     ctx.textAlign = "left";
 
-    // Points morph smoothly from shirt clusters -> identity clusters
     const pts = [
-      { id: 0, col: "#dc2626", a: 0.4 }, { id: 0, col: "#2563eb", a: 2.2 }, { id: 0, col: "#dc2626", a: 4.1 },
-      { id: 1, col: "#dc2626", a: 1.0 }, { id: 1, col: "#2563eb", a: 3.1 }, { id: 1, col: "#2563eb", a: 5.0 },
+      { id: 0, col: "#dc2626", a: 0.4 }, { id: 0, col: out.col, a: 2.2 }, { id: 0, col: "#dc2626", a: 4.1 },
+      { id: 1, col: "#dc2626", a: 1.0 }, { id: 1, col: out.col, a: 3.1 }, { id: 1, col: out.col, a: 5.0 },
     ];
     pts.forEach((pt) => {
       const shirtX = pt.col === "#dc2626" ? c1.x : c2.x;
@@ -914,23 +996,20 @@
 
     inputs.forEach((inp, idx) => {
       roundRect(ctx, 34, inp.y, 260, 56, 10);
-      ctx.fillStyle = "#f8fafc"; ctx.fill();
-      ctx.strokeStyle = inp.col; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.fill(); ctx.strokeStyle = inp.col; ctx.lineWidth = 1.6; ctx.stroke();
       ctx.fillStyle = "#0f172a"; ctx.font = "700 12.5px 'Inter', sans-serif";
       ctx.fillText(inp.label, 52, inp.y + 33);
 
-      // Curved converging flow lines with animated glowing packet
       const sx = 294, sy = inp.y + 28, ex = 478, ey = 216;
       ctx.strokeStyle = "rgba(148,163,184,0.45)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(390, sy, 390, ey, ex, ey); ctx.stroke();
 
-      const u = ((t * 0.9 + idx * 0.2) % 1);
-      const bx = (1 - u) * (1 - u) * (1 - u) * sx + 3 * (1 - u) * (1 - u) * u * 390 + 3 * (1 - u) * u * u * 390 + u * u * u * ex;
-      const by = (1 - u) * (1 - u) * (1 - u) * sy + 3 * (1 - u) * (1 - u) * u * sy + 3 * (1 - u) * u * u * ey + u * u * u * ey;
-      ctx.fillStyle = inp.col; ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
+      const u = ((t * 0.75 + idx * 0.22) % 1);
+      const bx = (1 - u) ** 3 * sx + 3 * (1 - u) ** 2 * u * 390 + 3 * (1 - u) * u ** 2 * 390 + u ** 3 * ex;
+      const by = (1 - u) ** 3 * sy + 3 * (1 - u) ** 2 * u * sy + 3 * (1 - u) * u ** 2 * ey + u ** 3 * ey;
+      ctx.fillStyle = inp.col; ctx.beginPath(); ctx.arc(bx, by, 5.5, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Center-Right: Final Compact Identity Fingerprint Card
     roundRect(ctx, 484, 72, 474, 290, 16);
     ctx.fillStyle = sabotaged ? "#fef2f2" : "#eff6ff"; ctx.fill();
     ctx.strokeStyle = sabotaged ? "#dc2626" : "#2563eb"; ctx.lineWidth = 2.2; ctx.stroke();
@@ -940,15 +1019,12 @@
     ctx.fillStyle = "#475569"; ctx.font = "500 12.5px 'Inter', sans-serif";
     ctx.fillText("Every video clip becomes one compact mathematical signature.", 514, 138);
 
-    // 16 Animated Normalized Vector Bars
     const bars = [0.78, 0.34, 0.91, 0.56, 0.25, 0.88, 0.64, 0.42, 0.95, 0.30, 0.72, 0.61, 0.85, 0.48, 0.69, 0.52];
     const barScale = Math.min(1, p * 1.4);
     bars.forEach((v, i) => {
-      const bx = 514 + i * 26;
-      const bh = v * 116 * barScale;
+      const bx = 514 + i * 26, bh = v * 116 * barScale;
       ctx.fillStyle = sabotaged ? "#dc2626" : i % 3 === 0 ? "#0d9488" : "#2563eb";
-      roundRect(ctx, bx, 286 - bh, 18, bh, 4);
-      ctx.fill();
+      roundRect(ctx, bx, 286 - bh, 18, bh, 4); ctx.fill();
     });
 
     ctx.fillStyle = sabotaged ? "#991b1b" : "#1e40af";
@@ -956,94 +1032,101 @@
     ctx.fillText("PURE COSINE SIMILARITY  \u2192  READY TO SEARCH CAMERA 2", 514, 330);
   }
 
-  // STAGE 6: SEARCHING CAMERA 2 GALLERY & SHOWING THE FINAL MATCH!
+  // STAGE 6: INTERACTIVE GALLERY SEARCH + LIVE HOVER/CLICK BIOMETRIC INSPECTOR
   function renderStage6(ctx, W, H, p) {
-    const scanP = Math.min(1, p * 1.5);
+    const scanP = Math.min(1, p * 1.4);
+    const out = OUTFITS[alexOutfitKey];
 
-    // Left: Query Thumbnail
-    roundRect(ctx, 22, 56, 178, 326, 12);
+    // Left: Query Card
+    roundRect(ctx, 22, 68, 178, 320, 12);
     ctx.fillStyle = "#eff6ff"; ctx.fill();
     ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#1e40af"; ctx.font = "700 11px 'JetBrains Mono', monospace";
-    ctx.fillText("QUERY CLIP", 38, 82);
-    drawPedestrian(ctx, 111, 296, 165, {
-      phase: t * 3.1, jacket: "#dc2626", jacketDark: "#991b1b",
+    ctx.fillStyle = "#1e40af"; ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+    ctx.fillText("QUERY CLIP (CAM-01)", 34, 90);
+    drawPedestrian(ctx, 111, 298, 164, {
+      phase: t * 3.0, jacket: "#dc2626", jacketDark: "#991b1b",
       mode: scenario === "drone" ? "dark" : "normal",
       foreshorten: scenario === "drone" ? 0.56 : 1,
+      backpack: scenario === "street",
     });
     ctx.fillStyle = "#0f172a"; ctx.font = "700 13px 'Inter', sans-serif";
-    ctx.fillText(scenario === "street" ? "Alex (Red Jacket)" : "Target (Night Drone)", 36, 336);
+    ctx.fillText(scenario === "street" ? "Alex (Red Jacket)" : "Target (Night Drone)", 34, 338);
     ctx.fillStyle = "#475569"; ctx.font = "500 11px 'Inter', sans-serif";
-    ctx.fillText("Searching 4 gallery clips...", 36, 356);
+    ctx.fillText("Comparing against gallery...", 34, 356);
 
-    // Right: 4 Gallery Candidates from Camera 2
     const cands = scenario === "street"
       ? [
-          { name: "Stranger A", outfit: "Red Jacket (Decoy!)", jacket: "#dc2626", jD: "#991b1b", tall: 112, spd: 4.9, score: sabotaged ? 91 : 38, isTarget: false },
-          { name: "REAL ALEX", outfit: "Blue Hoodie (Changed!)", jacket: "#2563eb", jD: "#1e40af", tall: 128, spd: 3.1, score: sabotaged ? 44 : 94, isTarget: true },
-          { name: "Stranger B", outfit: "Gray Coat", jacket: "#64748b", jD: "#475569", tall: 120, spd: 2.3, score: 27, isTarget: false },
-          { name: "Stranger C", outfit: "Dark Jacket", jacket: "#1e293b", jD: "#0f172a", tall: 116, spd: 4.1, score: 19, isTarget: false },
+          { name: "Stranger A", outfit: "Red Jacket (Decoy!)", jacket: "#dc2626", jD: "#991b1b", tall: 112, spd: 4.8, score: sabotaged ? 91 : 38, why: "Same red jacket, but shorter build & much faster stride \u2014 rejected by HOLMES!" },
+          { name: "REAL ALEX", outfit: out.name + " (Changed!)", jacket: out.col, jD: out.dark, tall: 128, spd: 3.0, score: sabotaged ? 44 : 94, hoodie: true, why: "Exact match on height (98%), head/hair (95%) & stride rhythm (96%) despite new outfit!" },
+          { name: "Stranger B", outfit: "Gray Coat", jacket: "#64748b", jD: "#475569", tall: 120, spd: 2.3, score: 27, why: "Different stride cadence & shoulder width \u2014 low similarity (27%)." },
+          { name: "Stranger C", outfit: "Dark Jacket", jacket: "#1e293b", jD: "#0f172a", tall: 116, spd: 4.1, score: 19, why: "Different height, posture & gait rhythm \u2014 low similarity (19%)." },
         ]
       : [
-          { name: "Street Stranger A", outfit: "Dark Jacket (Decoy)", jacket: "#334155", jD: "#1e293b", tall: 112, spd: 4.8, score: sabotaged ? 84 : 36, isTarget: false },
-          { name: "REAL TARGET", outfit: "Ground Street CCTV", jacket: "#0d9488", jD: "#115e59", tall: 128, spd: 3.1, score: sabotaged ? 39 : 92, isTarget: true },
-          { name: "Street Stranger B", outfit: "Light Coat", jacket: "#64748b", jD: "#475569", tall: 120, spd: 2.4, score: 25, isTarget: false },
-          { name: "Street Stranger C", outfit: "Blue Jacket", jacket: "#2563eb", jD: "#1e40af", tall: 115, spd: 3.9, score: 18, isTarget: false },
+          { name: "Street Stranger A", outfit: "Dark Jacket (Decoy)", jacket: "#334155", jD: "#1e293b", tall: 112, spd: 4.8, score: sabotaged ? 84 : 36, why: "Similar dark shirt tone, but different body proportions & stride." },
+          { name: "REAL TARGET", outfit: "Ground Street CCTV", jacket: "#0d9488", jD: "#115e59", tall: 128, spd: 3.0, score: sabotaged ? 39 : 92, why: "Canonicalized drone fingerprint aligns with ground-level build & gait (92%)!" },
+          { name: "Street Stranger B", outfit: "Light Coat", jacket: "#64748b", jD: "#475569", tall: 120, spd: 2.4, score: 25, why: "Different stride rhythm & body proportions (25%)." },
+          { name: "Street Stranger C", outfit: "Blue Jacket", jacket: "#2563eb", jD: "#1e40af", tall: 115, spd: 3.9, score: 18, why: "Different build & gait signature (18%)." },
         ];
 
     const winnerIdx = sabotaged ? 0 : 1;
+    const inspectIdx = hoveredCand >= 0 ? hoveredCand : pinnedCand;
+
+    // Top Interactive Inspector Banner (updates live on hover/click!)
+    roundRect(ctx, 240, 18, 732, 38, 9);
+    ctx.fillStyle = inspectIdx >= 0 ? "#eff6ff" : "#f8fafc"; ctx.fill();
+    ctx.strokeStyle = inspectIdx >= 0 ? "#93c5fd" : "#e2e8f0"; ctx.stroke();
+    ctx.fillStyle = "#0f172a"; ctx.font = "600 12px 'Inter', sans-serif";
+    ctx.fillText(
+      inspectIdx >= 0
+        ? `Inspecting ${cands[inspectIdx].name}: ${cands[inspectIdx].why}`
+        : "Camera 2 Gallery Search (Pure Cosine) \u2014 Hover or click any person below to inspect why!",
+      256,
+      41
+    );
 
     cands.forEach((c, idx) => {
       const cx = 240 + idx * 186;
       const isWin = idx === winnerIdx && scanP > 0.65;
+      const isInsp = idx === inspectIdx;
       const winCol = sabotaged ? "#dc2626" : "#0d9488";
 
-      roundRect(ctx, cx, 56, 174, 326, 12);
-      ctx.fillStyle = isWin ? (sabotaged ? "#fef2f2" : "#f0fdfa") : "#f8fafc";
+      drawLivingStreet(ctx, cx, 68, 174, 200, 186, true);
+      roundRect(ctx, cx, 68, 174, 320, 12);
+      ctx.fillStyle = isWin ? (sabotaged ? "rgba(254,242,242,0.55)" : "rgba(240,253,250,0.55)") : "rgba(255,255,255,0.0)";
       ctx.fill();
-      drawLightFloor(ctx, cx, 56, 174, 206, 180);
-      ctx.strokeStyle = isWin ? winCol : "#cbd5e1";
-      ctx.lineWidth = isWin ? 2.5 : 1.1;
-      roundRect(ctx, cx, 56, 174, 326, 12);
+      ctx.fillStyle = isWin ? (sabotaged ? "#fef2f2" : "#f0fdfa") : "#f8fafc";
+      ctx.fillRect(cx + 1, 266, 172, 121);
+
+      ctx.strokeStyle = isInsp ? "#2563eb" : isWin ? winCol : "#cbd5e1";
+      ctx.lineWidth = isInsp || isWin ? 2.5 : 1.1;
+      roundRect(ctx, cx, 68, 174, 320, 12);
       ctx.stroke();
 
-      drawPedestrian(ctx, cx + 87, 248, c.tall, { phase: t * c.spd, jacket: c.jacket, jacketDark: c.jD });
+      drawPedestrian(ctx, cx + 87, 256, c.tall, { phase: t * c.spd, jacket: c.jacket, jacketDark: c.jD, hoodie: !!c.hoodie });
 
-      // Similarity bar animating up
       const dispScore = Math.round(c.score * scanP);
       ctx.fillStyle = "#0f172a"; ctx.font = "700 12.5px 'Inter', sans-serif";
-      ctx.fillText(c.name, cx + 12, 282);
+      ctx.fillText(c.name, cx + 12, 288);
       ctx.fillStyle = "#64748b"; ctx.font = "500 10.5px 'Inter', sans-serif";
-      ctx.fillText(c.outfit, cx + 12, 298);
+      ctx.fillText(c.outfit, cx + 12, 304);
 
-      ctx.fillStyle = "#e2e8f0"; roundRect(ctx, cx + 12, 312, 150, 12, 6); ctx.fill();
+      ctx.fillStyle = "#e2e8f0"; roundRect(ctx, cx + 12, 316, 150, 12, 6); ctx.fill();
       ctx.fillStyle = isWin ? winCol : "#94a3b8";
-      roundRect(ctx, cx + 12, 312, 150 * (dispScore / 100), 12, 6); ctx.fill();
+      roundRect(ctx, cx + 12, 316, 150 * (dispScore / 100), 12, 6); ctx.fill();
 
       ctx.fillStyle = isWin ? winCol : "#334155";
       ctx.font = "700 12px 'JetBrains Mono', monospace";
-      ctx.fillText("Match: " + dispScore + "%", cx + 12, 344);
+      ctx.fillText("Match: " + dispScore + "%", cx + 12, 348);
 
       if (isWin) {
-        roundRect(ctx, cx + 12, 354, 150, 20, 6);
+        roundRect(ctx, cx + 12, 358, 150, 22, 6);
         ctx.fillStyle = winCol; ctx.fill();
         ctx.fillStyle = "#ffffff"; ctx.font = "700 10px 'Inter', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(sabotaged ? "\u2717 WRONG TOP-1 MATCH" : "\u2713 TOP-1 MATCH FOUND!", cx + 87, 368);
+        ctx.fillText(sabotaged ? "\u2717 WRONG TOP-1 MATCH" : "\u2713 TOP-1 MATCH FOUND!", cx + 87, 373);
         ctx.textAlign = "left";
       }
-
-      // Animated search beam from Query to Gallery
-      if (scanP < 0.95) {
-        ctx.strokeStyle = "rgba(37, 99, 235, 0.25)";
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath(); ctx.moveTo(200, 215); ctx.lineTo(cx, 160); ctx.stroke();
-        ctx.setLineDash([]);
-      }
     });
-
-    ctx.fillStyle = "#0f172a"; ctx.font = "700 14px 'Inter', sans-serif";
-    ctx.fillText("Camera 2 Gallery Search (Pure Cosine Similarity \u2014 Zero Re-Ranking)", 240, 38);
   }
 
   // =========================================================================
@@ -1063,12 +1146,12 @@
     no_mars: {
       r1: 76.50, gen: "78.9 / 100 (\u22122.9)", gray: "71.8 / 100 (\u22123.7 mAP)", speed: "2\u00d7 Slower!",
       title: "Slower Learning & Weaker Black-and-White Vision",
-      text: "Skipping unlabeled walking-video practice hurts every single score\u2014especially in black-and-white (\u22123.7 mAP)\u2014and forces the AI to train nearly twice as long to catch up.",
+      text: "Skipping unlabeled walking-video practice hurts every single score\u2014especially in black-and-white (\u22123.7 mAP)\u2014and forces the World Model to train nearly twice as long to catch up.",
     },
     no_lrec: {
       r1: 75.90, gen: "80.7 / 100 (\u22121.2)", gray: "71.6 / 100", speed: "Same",
       title: "Forgets How People Move (\u22121.0 Fewer Matched)",
-      text: "Turning off hidden-step imagination during final training causes the AI to gradually forget smooth walking dynamics\u2014lowering accuracy and weakening pillar-occlusion repair.",
+      text: "Turning off hidden-step imagination during final training causes the World Model to gradually forget smooth walking dynamics\u2014lowering accuracy and weakening pillar-occlusion repair.",
     },
   };
 
@@ -1160,17 +1243,16 @@
     const p = PARTS.find((x) => x.id === selPart);
     const { ctx, W, H } = bodyS;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
-    drawLightFloor(ctx, 0, 0, W, H, 200);
+    drawLivingStreet(ctx, 0, 0, W, H, 200);
 
     const headOn = p.active.includes("head"), torsoOn = p.active.includes("torso");
     const legsOn = p.active.includes("legs"), kinOn = p.active.includes("kin");
 
     drawPedestrian(ctx, 108, 294, 210, {
-      phase: kinOn ? t * 3.4 : 0.35,
+      phase: kinOn ? t * 3.1 : 0.35,
       jacket: torsoOn ? "#dc2626" : "#cbd5e1", jacketDark: torsoOn ? "#991b1b" : "#94a3b8",
       pants: legsOn ? "#0d9488" : "#cbd5e1", pantsDark: legsOn ? "#115e59" : "#94a3b8",
-      skin: headOn ? "#d6b89c" : "#cbd5e1", hair: headOn ? "#1e293b" : "#94a3b8",
+      skin: headOn ? "#e2bfa3" : "#cbd5e1", hair: headOn ? "#1e293b" : "#94a3b8",
     });
 
     drawCornerBrackets(ctx, 78, 74, 62, 54, 7, headOn ? "#0d9488" : "#cbd5e1", 1.8);
@@ -1186,7 +1268,7 @@
       ctx.strokeStyle = "#d97706"; ctx.lineWidth = 1.8;
       ctx.beginPath();
       for (let x = 22; x < W - 22; x += 2) {
-        const y = 326 + Math.sin(x * 0.1 + t * 5) * 7;
+        const y = 326 + Math.sin(x * 0.1 + t * 4.5) * 7;
         if (x === 22) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
@@ -1198,9 +1280,9 @@
   // =========================================================================
   let dReg = "joint", bandsOn = true;
   const DRONE_EXP = {
-    ag: { on: [41.95, 7.91], off: [38.74, 5.50], title: "Great on Original Drones, Lost on New Ones", text: "Practicing only on the first drone dataset (AG-VPReID) gives <strong>42.0%</strong> there, but only <strong>7.9%</strong> on a brand-new drone dataset (G2A-VReID)." },
-    g2a: { on: [29.85, 47.52], off: [27.61, 42.68], title: "Catastrophic Forgetting! (\u221212.1 pts Lost on Original Drones)", text: "Switching completely to the new drone dataset pushes new-camera accuracy to <strong>47.5%</strong>, but wipes out the AI's memory of the original drones (crashing from 42.0% down to <strong>29.9%</strong>)." },
-    joint: { on: [41.50, 43.70], off: [39.02, 38.70], title: "75/25 Balanced Practice Keeps 99.5% of Old Memory + Masters New Drones!", text: "Mixing 75% original drone clips with 25% new drone clips prevents forgetting (<strong>41.5%</strong> original, <strong>43.7%</strong> new). Turning off the 4 Horizontal Body Bands drops new-drone accuracy by a full <strong>&minus;5.0 points</strong>!" },
+    ag: { on: [41.95, 7.91], off: [38.74, 5.50], title: "Great on Original Drones, Lost on New Ones", text: "Training only on the AG-VPReID gives <strong>42.0%</strong> there, but only <strong>7.9%</strong> on a different dataset (G2A-VReID)." },
+    g2a: { on: [29.85, 47.52], off: [27.61, 42.68], title: "Catastrophic Forgetting! (\u221212.1 pts Lost on Original Drones)", text: "Switching completely to the new dataset pushes new-camera accuracy to <strong>47.5%</strong>, but wipes out the World Model's memory of the original training data (crashing from 42.0% down to <strong>29.9%</strong>)." },
+    joint: { on: [41.50, 43.70], off: [39.02, 38.70], title: "75/25 Balanced Practice Keeps 99.5% of Old Memory + Masters New Drones!", text: "Mixing 75% original training data with 25% new training data prevents forgetting (<strong>41.5%</strong> original, <strong>43.7%</strong> new). Turning off the 4 Horizontal Body Bands drops new-drone accuracy by a full <strong>&minus;5.0 points</strong>!" },
   };
 
   function updateDroneExp() {
@@ -1242,6 +1324,7 @@
         ["HAMoBE", "ICCV 2025", "CLIP Image-Text", "87.6 / 85.8", "88.4 / 87.2"],
         ["DCGN + CAL", "ACM MM 2024", "Face Pre-Training", "89.6 / 89.2", "92.3 / 91.9"],
         ["ShARc", "WACV 2024", "ImageNet + Aux", "84.7 / 85.2", "89.8 / 90.2"],
+        ["SEMI", "WACV 2024", "ImageNet + Shape", "82.5 / 81.9", "83.1 / 81.8"],
         ["3DInvarReID", "ICCV 2023", "CAPE + THuman2.0", "84.3 / 81.3", "83.9 / 82.6"],
         ["CAL", "CVPR 2022", "ImageNet (1.28M)", "81.7 / 79.6", "82.6 / 81.3"],
         ["HOLMES General-ReID (Default)", "Ours", "None (8.3K unlabeled clips)", "77.58 / 66.21", "81.77 / 71.03", true],
@@ -1303,20 +1386,12 @@
     });
   });
 
-  document.getElementById("copyBibBtn").addEventListener("click", function () {
-    navigator.clipboard.writeText(document.getElementById("bibtexCode").textContent).then(() => {
-      this.textContent = "Copied!";
-      setTimeout(() => (this.textContent = "Copy BibTeX"), 1500);
-    });
-  });
-
-  // Main 60fps Loop (Relaxed, readable pace)
+  // Main 60fps Loop
   updateStageUI();
   function loop() {
     const mult = SPEEDS[speedIdx];
     t += 0.015 * mult;
     if (isPlaying) {
-      // Relaxed pace (~7.5s per stage, ~11s on Stage 6 final match result)
       const baseSpeed = progress >= 500 ? 0.15 : 0.22;
       progress = (progress + baseSpeed * mult) % 600;
       updateStageUI();

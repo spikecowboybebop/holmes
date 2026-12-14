@@ -15,8 +15,8 @@
     <div class="nav-inner">
       <a class="brand" href="#top">HOLMES</a>
       <div class="nav-links">
-        <a href="#journey">End-to-End Journey</a>
-        <a href="#remove-a-piece">Ablation Lab</a>
+        <a href="#journey">Interactive Demo</a>
+        <a href="#remove-a-piece">Ablation Studies</a>
         <a href="#results">Results &amp; Benchmarks</a>
       </div>
     </div>
@@ -25,16 +25,17 @@
   <!-- Hero: Plain-English Hook -->
   <header id="top" class="hero">
     <div class="container">
-      <div class="eyebrow-pill">Interactive Visual Walkthrough &middot; No AI Background Needed</div>
-      <h1>Watch a Video Clip Become an Identity Match&mdash;From Start to Finish</h1>
+      <div class="eyebrow-pill">Interactive Visual Walkthrough</div>
+      <h1>&ldquo;You see, but you do not observe.&rdquo;</h1>
+      <div class="quote-author">&mdash; Sherlock Holmes</div>
       <p class="hero-lead">
-        Most security AI cheats by memorizing the color of your jacket.
+        Most Person Re-Identification Systems cheat by memorizing the color of your jacket.
         <strong>HOLMES</strong> learns <em>completely from scratch</em> to recognize people by their <strong>body shape, posture, and walking rhythm</strong>&mdash;even when they change outfits, walk behind a pillar, or are filmed by a drone at night.
       </p>
 
       <div class="authors-line">
         Md Mehrab Hossain Khandoker &middot; Mahjabin Noor Nabila &middot; Aziza Zaman Sadia &middot; Dr. Nabeel Mohammed
-        <span class="affil">North South University &middot; CSE 465 Research Project</span>
+        <span class="affil">North South University &middot; CSE 465 Pattern Recognition and Neural Network</span>
       </div>
 
       <div class="hero-cta">
@@ -110,9 +111,27 @@
           <button class="step-tab" data-stage="5"><span>6</span>Search &amp; Match Result</button>
         </div>
 
-        <!-- Continuous Scrubber Bar -->
+        <!-- Continuous Scrubber Bar + Live Interactive Sandbox Controls -->
         <div class="scrubber-wrap">
           <input type="range" id="journeyScrub" min="0" max="600" value="0" />
+          <div class="live-sandbox-bar">
+            <div class="sandbox-item" id="outfitControl">
+              <span class="sb-label">Change Alex's Cam-2 Outfit:</span>
+              <div class="swatch-row" id="outfitSwatches">
+                <button class="swatch active" data-outfit="blue" style="background:#2563eb" title="Blue Hoodie"></button>
+                <button class="swatch" data-outfit="amber" style="background:#d97706" title="Yellow Raincoat"></button>
+                <button class="swatch" data-outfit="emerald" style="background:#059669" title="Green Parka"></button>
+                <button class="swatch" data-outfit="slate" style="background:#334155" title="Charcoal Coat"></button>
+              </div>
+            </div>
+            <div class="sandbox-item" id="pillarControl">
+              <span class="sb-label">Pillar Width: <strong id="pillarWidthVal">33%</strong></span>
+              <input type="range" id="pillarWidthSlider" min="0" max="45" step="5" value="33" />
+            </div>
+            <div class="sandbox-item">
+              <span class="sb-hint">Tip: Hover or click any person in Stage 6 to inspect why HOLMES matched or rejected them.</span>
+            </div>
+          </div>
         </div>
 
         <!-- Main Widescreen Light-Studio Stage -->
@@ -145,10 +164,10 @@
   <section id="remove-a-piece" class="section">
     <div class="container">
       <div class="chapter-intro">
-        <span class="chapter-tag">Experimental Proof &middot; Ablation Lab</span>
-        <h2>What Happens to Real Accuracy When You Remove One Piece?</h2>
+        <span class="chapter-tag">Ablation Studies</span>
+        <h2>What Happens to Real Accuracy When You Remove One Component From HOLMES?</h2>
         <p>
-          Every number below comes from real tests on completely unseen strangers. Click to turn off any ingredient and see exactly how many fewer people (out of 100) HOLMES matches correctly.
+          Every number below comes from real tests on completely unseen strangers. Click to turn off any component and see exactly how many fewer people (out of 100) HOLMES matches correctly.
         </p>
       </div>
 
@@ -156,8 +175,8 @@
       <div class="experiment-card">
         <div class="exp-head">
           <div>
-            <h3>Experiment 1 &middot; Turn Off One Ingredient (Changing Clothes Test)</h3>
-            <p>Start with the complete HOLMES Street Expert, then remove one ingredient to see how many people (out of 100) are lost.</p>
+            <h3>Experiment 1 &middot; Turn Off One Component (Clothes Changing Protocol)</h3>
+            <p>Start with the complete HOLMES Re-ID World Model, then remove one component to see how many people (out of 100) are lost.</p>
           </div>
         </div>
 
@@ -170,7 +189,7 @@
           <button class="ing-btn" data-exp1="no_cal">
             <span class="ing-status off">REMOVED</span>
             <strong>No "Ignore-Clothes" Rule</strong>
-            <span>AI is free to cheat with shirt color</span>
+            <span>World Model is free to cheat with shirt color</span>
           </button>
           <button class="ing-btn" data-exp1="no_mars">
             <span class="ing-status off">REMOVED</span>
@@ -202,7 +221,7 @@
         <div class="exp-head">
           <div>
             <h3>Experiment 2 &middot; Which Body Parts Matter When Clothes Change?</h3>
-            <p>Click different body-part combinations to see which clues recognize strangers&mdash;and which clues secretly trick the AI into memorizing shirts.</p>
+            <p>Click different body-part combinations to see which clues recognize strangers&mdash;and which clues secretly trick the World Model into memorizing shirts.</p>
           </div>
           <label class="plain-toggle">
             <input type="checkbox" id="cheatAuditCheck" />
@@ -229,7 +248,7 @@
         <div class="exp-head">
           <div>
             <h3>Experiment 3 &middot; The Drone Memory Test (Forgetting vs. Balanced Practice)</h3>
-            <p>Watch what happens when our Drone Expert switches to a new drone dataset without balanced practice&mdash;and when we turn off the 4 horizontal body bands.</p>
+            <p>Watch what happens when our Aerial–Ground Re-ID World Model switches to a new dataset without balanced practice&mdash;and when we turn off the 4 horizontal body bands.</p>
           </div>
           <label class="plain-toggle">
             <input type="checkbox" id="bandsCheck" checked />
@@ -268,7 +287,7 @@
         <span class="chapter-tag">The Big Picture</span>
         <h2>How Close Did We Get Without Studying Millions of Internet Photos?</h2>
         <p>
-          Almost every competing AI system studies <strong>1.28 million to 400 million labeled internet photos</strong> first, plus extra face and skeleton detectors.
+          Almost every Person Re-ID System pre-trains on <strong>1.28 million to 400 million labeled internet photos</strong> first, plus extra face and skeleton detectors.
           HOLMES studied <strong>zero internet photos</strong>&mdash;and still closes most of the gap!
         </p>
       </div>
@@ -292,7 +311,7 @@
       </div>
 
       <details class="full-tables-drawer">
-        <summary>For Researchers &amp; Reviewers: View Complete Benchmark Tables &amp; BibTeX</summary>
+        <summary>View Complete Benchmark Tables</summary>
         <div class="drawer-inner">
           <div class="tab-bar" id="benchTabs">
             <button class="tab-btn active" data-bench="ccvid">CCVID</button>
@@ -302,15 +321,6 @@
           </div>
           <div class="table-scroll">
             <table id="benchTable"></table>
-          </div>
-          <div class="bibtex-mini">
-            <button id="copyBibBtn" class="copy-btn">Copy BibTeX</button>
-            <pre id="bibtexCode">@article{khandoker2026holmes,
-  title   = {HOLMES: Human Observation and Latent Modeling in Embedding Space},
-  author  = {Khandoker, Md Mehrab Hossain and Nabila, Mahjabin Noor and Sadia, Aziza Zaman and Mohammed, Nabeel},
-  journal = {CSE 465 Pattern Recognition and Neural Networks, North South University},
-  year    = {2026}
-}</pre>
           </div>
         </div>
       </details>
