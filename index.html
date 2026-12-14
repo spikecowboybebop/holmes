@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOLMES — How AI Tracks a Person From Video Clip to Final Match</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Clean Top Nav -->
+  <nav class="topnav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">HOLMES</a>
+      <div class="nav-links">
+        <a href="#journey">End-to-End Journey</a>
+        <a href="#remove-a-piece">Ablation Lab</a>
+        <a href="#results">Results &amp; Benchmarks</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero: Plain-English Hook -->
+  <header id="top" class="hero">
+    <div class="container">
+      <div class="eyebrow-pill">Interactive Visual Walkthrough &middot; No AI Background Needed</div>
+      <h1>Watch a Video Clip Become an Identity Match&mdash;From Start to Finish</h1>
+      <p class="hero-lead">
+        Most security AI cheats by memorizing the color of your jacket.
+        <strong>HOLMES</strong> learns <em>completely from scratch</em> to recognize people by their <strong>body shape, posture, and walking rhythm</strong>&mdash;even when they change outfits, walk behind a pillar, or are filmed by a drone at night.
+      </p>
+
+      <div class="authors-line">
+        Md Mehrab Hossain Khandoker &middot; Mahjabin Noor Nabila &middot; Aziza Zaman Sadia &middot; Dr. Nabeel Mohammed
+        <span class="affil">North South University &middot; CSE 465 Research Project</span>
+      </div>
+
+      <div class="hero-cta">
+        <a href="#journey" class="btn btn-primary">Watch the End-to-End Journey &darr;</a>
+        <a href="#remove-a-piece" class="btn btn-outline">Test Removing Components</a>
+      </div>
+
+      <div class="promise-row">
+        <div class="promise-card">
+          <div class="promise-icon">0</div>
+          <div>
+            <strong>Zero Internet Photos</strong>
+            <p>Competes without ImageNet, CLIP, or face/pose detectors&mdash;trained strictly from scratch on unlabeled walking video.</p>
+          </div>
+        </div>
+        <div class="promise-card">
+          <div class="promise-icon">&#128274;</div>
+          <div>
+            <strong>Tested Only on Strangers</strong>
+            <p>Zero identity overlap: every person in our evaluation is completely unseen during training.</p>
+          </div>
+        </div>
+        <div class="promise-card">
+          <div class="promise-icon">&#9878;</div>
+          <div>
+            <strong>Honest One-to-One Matching</strong>
+            <p>Pure cosine similarity with zero re-ranking or gallery-level answer-sheet tricks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CENTERPIECE: CONTINUOUS END-TO-END JOURNEY THEATER -->
+  <section id="journey" class="section section-tint">
+    <div class="container">
+      <div class="chapter-intro">
+        <span class="chapter-tag">Interactive End-to-End Walkthrough</span>
+        <h2>From Raw Video Clip to Final Gallery Match</h2>
+        <p>
+          Pick a real-world scenario below and press <strong>Play</strong> (or click any stage) to follow a single video clip all the way through HOLMES&mdash;from raw camera footage, through every internal mechanism, to finding the right person in a different camera.
+        </p>
+      </div>
+
+      <div class="theater-card">
+        <!-- Top Control Bar: Scenario + Live Ablation Toggles -->
+        <div class="theater-topbar">
+          <div class="scenario-tabs">
+            <button class="scen-btn active" data-scen="street">
+              <strong>Scenario A: Street Camera</strong>
+              <span>Person changes jacket &amp; walks behind a pillar</span>
+            </button>
+            <button class="scen-btn" data-scen="drone">
+              <strong>Scenario B: Night Drone &rarr; Street</strong>
+              <span>Dark overhead drone matched to street CCTV</span>
+            </button>
+          </div>
+
+          <div class="playback-controls">
+            <button id="playPauseBtn" class="play-btn">Pause</button>
+            <button id="restartBtn" class="icon-btn" title="Restart Journey">Restart</button>
+            <button id="speedBtn" class="icon-btn" title="Toggle Playback Speed">Speed: 1&times;</button>
+          </div>
+        </div>
+
+        <!-- 6-Stage Progress Stepper -->
+        <div class="stage-stepper" id="stageStepper">
+          <button class="step-tab active" data-stage="0"><span>1</span>Raw Video Clip</button>
+          <button class="step-tab" data-stage="1"><span>2</span>Extract Visual Clues</button>
+          <button class="step-tab" data-stage="2"><span>3</span>Repair / Translate View</button>
+          <button class="step-tab" data-stage="3"><span>4</span>Strip Shortcuts</button>
+          <button class="step-tab" data-stage="4"><span>5</span>Build Fingerprint</button>
+          <button class="step-tab" data-stage="5"><span>6</span>Search &amp; Match Result</button>
+        </div>
+
+        <!-- Continuous Scrubber Bar -->
+        <div class="scrubber-wrap">
+          <input type="range" id="journeyScrub" min="0" max="600" value="0" />
+        </div>
+
+        <!-- Main Widescreen Light-Studio Stage -->
+        <div class="theater-canvas-wrap">
+          <canvas id="journeyCanvas" width="1000" height="440"></canvas>
+        </div>
+
+        <!-- Live Stage Narration + Interactive "Break It Mid-Journey" Toggle -->
+        <div class="theater-footer">
+          <div class="narration-box">
+            <div class="narration-badge" id="stageBadge">Stage 1 of 6</div>
+            <h3 id="stageTitle">Incoming Video Clip</h3>
+            <p id="stageDesc">A security camera captures Alex walking in a red jacket...</p>
+          </div>
+          <div class="live-sabotage-box">
+            <span class="sabotage-title">Try Breaking HOLMES Mid-Journey:</span>
+            <label class="plain-toggle">
+              <input type="checkbox" id="liveSabotageToggle" />
+              <span class="switch-track"></span>
+              <span id="sabotageLabel">Turn OFF "Ignore Clothes &amp; Repair" (Normal AI)</span>
+            </label>
+            <p class="sabotage-hint" id="sabotageHint">Currently running full HOLMES. Toggle this ON to watch what happens when key mechanisms are removed!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE ABLATION LAB (Verified Experimental Numbers) -->
+  <section id="remove-a-piece" class="section">
+    <div class="container">
+      <div class="chapter-intro">
+        <span class="chapter-tag">Experimental Proof &middot; Ablation Lab</span>
+        <h2>What Happens to Real Accuracy When You Remove One Piece?</h2>
+        <p>
+          Every number below comes from real tests on completely unseen strangers. Click to turn off any ingredient and see exactly how many fewer people (out of 100) HOLMES matches correctly.
+        </p>
+      </div>
+
+      <!-- EXPERIMENT 1: Break the Street Expert -->
+      <div class="experiment-card">
+        <div class="exp-head">
+          <div>
+            <h3>Experiment 1 &middot; Turn Off One Ingredient (Changing Clothes Test)</h3>
+            <p>Start with the complete HOLMES Street Expert, then remove one ingredient to see how many people (out of 100) are lost.</p>
+          </div>
+        </div>
+
+        <div class="ingredient-grid" id="exp1Buttons">
+          <button class="ing-btn active" data-exp1="full">
+            <span class="ing-status on">ALL ON</span>
+            <strong>Complete HOLMES</strong>
+            <span>All pieces working together</span>
+          </button>
+          <button class="ing-btn" data-exp1="no_cal">
+            <span class="ing-status off">REMOVED</span>
+            <strong>No "Ignore-Clothes" Rule</strong>
+            <span>AI is free to cheat with shirt color</span>
+          </button>
+          <button class="ing-btn" data-exp1="no_mars">
+            <span class="ing-status off">REMOVED</span>
+            <strong>No Walking-Video Practice</strong>
+            <span>Skip unlabeled video warm-up</span>
+          </button>
+          <button class="ing-btn" data-exp1="no_lrec">
+            <span class="ing-status off">REMOVED</span>
+            <strong>No Motion Imagination</strong>
+            <span>Turn off hidden-step prediction</span>
+          </button>
+        </div>
+
+        <div class="people-meter-grid">
+          <div class="people-visual">
+            <div class="meter-title">
+              <span>Out of 100 strangers who changed clothes, HOLMES correctly finds:</span>
+              <strong id="exp1BigNum">77.6 people</strong>
+            </div>
+            <div id="exp1PeopleGrid" class="people-dots"></div>
+            <div class="sub-metrics-row" id="exp1SubMetrics"></div>
+          </div>
+          <div class="explain-panel" id="exp1Explain"></div>
+        </div>
+      </div>
+
+      <!-- EXPERIMENT 2: Which Body Parts Matter Most? -->
+      <div class="experiment-card">
+        <div class="exp-head">
+          <div>
+            <h3>Experiment 2 &middot; Which Body Parts Matter When Clothes Change?</h3>
+            <p>Click different body-part combinations to see which clues recognize strangers&mdash;and which clues secretly trick the AI into memorizing shirts.</p>
+          </div>
+          <label class="plain-toggle">
+            <input type="checkbox" id="cheatAuditCheck" />
+            <span class="switch-track"></span>
+            <span>Reveal the "Practice Test vs. Real Exam" Trap</span>
+          </label>
+        </div>
+
+        <div class="body-lab-grid">
+          <div class="body-visual-wrap">
+            <canvas id="laymanBodyCanvas" width="280" height="350"></canvas>
+            <div class="part-btn-list" id="partPresetList"></div>
+          </div>
+          <div class="body-results-wrap">
+            <div class="big-result-banner" id="partBanner"></div>
+            <div id="partBarsWrap" class="simple-bars"></div>
+            <div class="explain-panel" id="partExplain"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPERIMENT 3: The Drone Memory Test -->
+      <div class="experiment-card">
+        <div class="exp-head">
+          <div>
+            <h3>Experiment 3 &middot; The Drone Memory Test (Forgetting vs. Balanced Practice)</h3>
+            <p>Watch what happens when our Drone Expert switches to a new drone dataset without balanced practice&mdash;and when we turn off the 4 horizontal body bands.</p>
+          </div>
+          <label class="plain-toggle">
+            <input type="checkbox" id="bandsCheck" checked />
+            <span class="switch-track"></span>
+            <span>4 Horizontal Body Bands (Head/Chest/Waist/Legs)</span>
+          </label>
+        </div>
+
+        <div class="drone-regime-row" id="droneRegimeRow">
+          <button class="regime-card" data-dreg="ag">
+            <strong>1. Practice Only on Big Drone Set</strong>
+            <span>Great on original drones, lost on new drone cameras</span>
+          </button>
+          <button class="regime-card danger" data-dreg="g2a">
+            <strong>2. Switch Entirely to New Drone Set</strong>
+            <span>Learns new drones, but forgets old ones!</span>
+          </button>
+          <button class="regime-card active good" data-dreg="joint">
+            <strong>3. Mix 75% Old + 25% New (Our Fix)</strong>
+            <span>Remembers 99.5% of old skill + masters new drones!</span>
+          </button>
+        </div>
+
+        <div class="drone-bars-grid">
+          <div id="droneBarsWrap" class="simple-bars"></div>
+          <div class="explain-panel" id="droneExplain"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS IN PLAIN ENGLISH + RESEARCHER DRAWER -->
+  <section id="results" class="section section-tint">
+    <div class="container">
+      <div class="chapter-intro">
+        <span class="chapter-tag">The Big Picture</span>
+        <h2>How Close Did We Get Without Studying Millions of Internet Photos?</h2>
+        <p>
+          Almost every competing AI system studies <strong>1.28 million to 400 million labeled internet photos</strong> first, plus extra face and skeleton detectors.
+          HOLMES studied <strong>zero internet photos</strong>&mdash;and still closes most of the gap!
+        </p>
+      </div>
+
+      <div class="big-compare-cards">
+        <div class="compare-tile">
+          <span class="tile-kicker">Cloth-Changing Street Test (CCVID)</span>
+          <div class="tile-big">79.3% <span>Rank-1</span></div>
+          <p>Using only <strong>8,300 unlabeled walking clips</strong> (0 internet photos), HOLMES matches nearly 4 out of 5 people in different clothes&mdash;coming within 2.4 points of ImageNet-trained CAL (81.7%) and beating it on General matching (83.6% vs. 82.6%).</p>
+        </div>
+        <div class="compare-tile">
+          <span class="tile-kicker">Drone-to-Street Tests (AG &amp; G2A)</span>
+          <div class="tile-big">47.5% <span>G2A</span> &middot; 42.0% <span>AG</span></div>
+          <p>Trained from scratch on unlabeled drone/street video, HOLMES matches nearly half of ground-to-aerial targets on G2A-VReID and retains <strong>99.5%</strong> of its AG-VPReID skill via 75/25 joint practice.</p>
+        </div>
+        <div class="compare-tile warn">
+          <span class="tile-kicker">Honest Limit (MEVID &middot; 33 Cameras)</span>
+          <div class="tile-big">19.3% <span>Overall</span></div>
+          <p>On MEVID (33 wildly different indoor/outdoor cameras and 485 outfits), a small model trained on just one campus hits its limit&mdash;clearly showing that scaling up unlabeled video data is the next frontier.</p>
+        </div>
+      </div>
+
+      <details class="full-tables-drawer">
+        <summary>For Researchers &amp; Reviewers: View Complete Benchmark Tables &amp; BibTeX</summary>
+        <div class="drawer-inner">
+          <div class="tab-bar" id="benchTabs">
+            <button class="tab-btn active" data-bench="ccvid">CCVID</button>
+            <button class="tab-btn" data-bench="mevid">MEVID</button>
+            <button class="tab-btn" data-bench="g2a">G2A-VReID</button>
+            <button class="tab-btn" data-bench="ag">AG-VPReID</button>
+          </div>
+          <div class="table-scroll">
+            <table id="benchTable"></table>
+          </div>
+          <div class="bibtex-mini">
+            <button id="copyBibBtn" class="copy-btn">Copy BibTeX</button>
+            <pre id="bibtexCode">@article{khandoker2026holmes,
+  title   = {HOLMES: Human Observation and Latent Modeling in Embedding Space},
+  author  = {Khandoker, Md Mehrab Hossain and Nabila, Mahjabin Noor and Sadia, Aziza Zaman and Mohammed, Nabeel},
+  journal = {CSE 465 Pattern Recognition and Neural Networks, North South University},
+  year    = {2026}
+}</pre>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>HOLMES</strong> &middot; Interactive Visual Guide to From-Scratch Video Person Re-Identification &middot; North South University</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
